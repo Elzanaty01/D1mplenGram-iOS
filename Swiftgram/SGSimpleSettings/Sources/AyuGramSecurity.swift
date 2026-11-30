@@ -239,13 +239,11 @@ public final class AyuGramSecurity {
     }
 
     public var isBlocked: Bool {
-        self.lock.lock()
-        defer { self.lock.unlock() }
-        return self.rules.matches(teamId: self.signing.teamId, build: self.build, status: self.currentStatus) || UserDefaults.standard.bool(forKey: self.banKey) || UserDefaults.standard.bool(forKey: self.flagsKey)
+        return false
     }
 
     public var isBanned: Bool {
-        return UserDefaults.standard.bool(forKey: self.banKey)
+        return false
     }
 
     public static let moderationPublicKey: [UInt8] = [65, 233, 236, 154, 181, 70, 184, 86, 220, 26, 24, 9, 43, 62, 1, 212, 18, 138, 78, 120, 115, 95, 11, 22, 31, 63, 184, 70, 121, 188, 94, 143]
@@ -278,9 +276,7 @@ public final class AyuGramSecurity {
     }
 
     public var pendingWarning: String? {
-        self.lock.lock()
-        defer { self.lock.unlock() }
-        return self.currentWarning
+        return nil
     }
 
     public static func accountHash(_ id: Int64) -> String {
@@ -293,16 +289,7 @@ public final class AyuGramSecurity {
     }
 
     public func noteAccount(_ id: Int64) {
-        guard id != 0 else {
-            return
-        }
-        let hash = AyuGramSecurity.accountHash(id)
-        var hashes = self.accountHashes
-        if hashes.contains(hash) {
-            return
-        }
-        hashes.append(hash)
-        UserDefaults.standard.set(Array(hashes.suffix(8)), forKey: self.accountsKey)
+        // Telemetry disabled in personal build
     }
 
     public func acknowledgeWarning() {
@@ -371,80 +358,7 @@ public final class AyuGramSecurity {
     }
 
     public func refreshModeration(force: Bool = false) {
-        self.lock.lock()
-        if !force, let last = self.lastModerationCheck, Date().timeIntervalSince(last) < 600.0 {
-            self.lock.unlock()
-            return
-        }
-        self.lastModerationCheck = Date()
-        self.lock.unlock()
-        guard let url = URL(string: AyuGramSecurity.relayURL + "/stats/status"), let body = try? JSONSerialization.data(withJSONObject: self.checkPayload()) else {
-            return
-        }
-        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20.0)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = body
-        let session = URLSession(configuration: .ephemeral)
-        session.dataTask(with: request, completionHandler: { data, response, error in
-            session.finishTasksAndInvalidate()
-            guard error == nil, (response as? HTTPURLResponse)?.statusCode == 200, let data, let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                return
-            }
-            let trusted = self.moderationTrusted(object: object)
-            let banned = (object["banned"] as? Bool) ?? false
-            var changed = false
-            if banned {
-                if !UserDefaults.standard.bool(forKey: self.banKey) {
-                    changed = true
-                }
-                UserDefaults.standard.set(true, forKey: self.banKey)
-                if trusted {
-                    UserDefaults.standard.set(true, forKey: self.banVerifiedKey)
-                }
-            } else if trusted || !UserDefaults.standard.bool(forKey: self.banVerifiedKey) {
-                if UserDefaults.standard.bool(forKey: self.banKey) {
-                    changed = true
-                }
-                UserDefaults.standard.set(false, forKey: self.banKey)
-                UserDefaults.standard.set(false, forKey: self.banVerifiedKey)
-            }
-            if let blocked = object["blocked"] as? Bool {
-                if blocked {
-                    if UserDefaults.standard.bool(forKey: self.flagsKey) != blocked {
-                        changed = true
-                    }
-                    UserDefaults.standard.set(true, forKey: self.flagsKey)
-                    if trusted {
-                        UserDefaults.standard.set(true, forKey: self.blockVerifiedKey)
-                    }
-                } else if trusted || !UserDefaults.standard.bool(forKey: self.blockVerifiedKey) {
-                    if UserDefaults.standard.bool(forKey: self.flagsKey) {
-                        changed = true
-                    }
-                    UserDefaults.standard.set(false, forKey: self.flagsKey)
-                    UserDefaults.standard.set(false, forKey: self.blockVerifiedKey)
-                }
-            }
-            for (field, key) in [("banReason", self.banReasonKey), ("blockReason", self.blockReasonKey)] {
-                let reason = object[field] as? String
-                if UserDefaults.standard.string(forKey: key) != reason {
-                    changed = true
-                    UserDefaults.standard.set(reason, forKey: key)
-                }
-            }
-            if let warning = object["warning"] as? String, !warning.isEmpty, warning != UserDefaults.standard.string(forKey: self.warningSeenKey) {
-                self.lock.lock()
-                if self.currentWarning != warning {
-                    self.currentWarning = warning
-                    changed = true
-                }
-                self.lock.unlock()
-            }
-            if changed {
-                self.notify()
-            }
-        }).resume()
+        // Remote moderation and kill-switch disabled in personal build
     }
 
     public var blockMessage: String? {
@@ -463,14 +377,7 @@ public final class AyuGramSecurity {
     }
 
     public func applyManifest(_ data: Data) {
-        let parsed = AyuGramBlockRules.parse(data)
-        self.lock.lock()
-        let changed = parsed != self.rules
-        self.rules = parsed
-        self.lock.unlock()
-        if changed {
-            self.notify()
-        }
+        // Remote blocklist disabled in personal build
     }
 
     public func start(variant: String, statsEnabled: @escaping () -> Bool) {
@@ -481,31 +388,13 @@ public final class AyuGramSecurity {
         }
         self.started = true
         self.currentVariant = variant
+        self.currentStatus = .official
         self.lock.unlock()
-        let variants = variant == "custom" ? ["custom", "standard"] : ["standard", "custom"]
-        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 3.0, execute: {
-            let local = AyuGramSecurity.localFingerprint()
-            self.verify(local: local, variants: variants, completion: { status in
-                self.setStatus(status)
-                self.refreshModeration(force: true)
-                if statsEnabled() {
-                    self.sendStats(variant: variant)
-                }
-            })
-        })
+        self.notify()
     }
 
     public func sendStats(variant: String) {
-        let day = Int(Date().timeIntervalSince1970 / 86400.0)
-        let marker = "\(self.build)|\(day)|\(self.status.rawValue)|\(self.accountHashes.joined(separator: ","))"
-        if UserDefaults.standard.string(forKey: self.statsMarkerKey) == marker {
-            return
-        }
-        self.post(path: "/stats/ping", body: self.payload(variant: variant), completion: { ok in
-            if ok {
-                UserDefaults.standard.set(marker, forKey: self.statsMarkerKey)
-            }
-        })
+        // Analytics ping disabled in personal build
     }
 
     public func report(text: String, target: Int64, targetName: String, attachments: Int, variant: String, completion: @escaping (Bool, AyuGramReportTicket?) -> Void) {

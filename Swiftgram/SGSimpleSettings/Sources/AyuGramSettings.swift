@@ -185,7 +185,7 @@ public struct AyuGramExtraSettings: Codable, Equatable {
     public var confirmGifs = false
     public var confirmReadReceipt = true
     /// Daily anonymous ping with the build, install source and signing certificate.
-    public var anonymousStats = true
+    public var anonymousStats = false
     public var chatCopilot = true
     public var d1mplenAutoLike = false
     public var d1mplenNotifyEnabled = true
@@ -300,6 +300,18 @@ public struct AyuGramExtraSettings: Codable, Equatable {
         self.d1mplenCleanMyMessagesEnabled = try container.decodeIfPresent(Bool.self, forKey: .d1mplenCleanMyMessagesEnabled) ?? defaults.d1mplenCleanMyMessagesEnabled
         self.d1mplenCommandsEnabled = try container.decodeIfPresent(Bool.self, forKey: .d1mplenCommandsEnabled) ?? defaults.d1mplenCommandsEnabled
         self.d1mplenTerminatedNotice = try container.decodeIfPresent(Bool.self, forKey: .d1mplenTerminatedNotice) ?? defaults.d1mplenTerminatedNotice
+        self.pipCrossRadarEnabled = try container.decodeIfPresent(Bool.self, forKey: .pipCrossRadarEnabled) ?? defaults.pipCrossRadarEnabled
+        self.pipAutoLikeEmoji = try container.decodeIfPresent(String.self, forKey: .pipAutoLikeEmoji) ?? defaults.pipAutoLikeEmoji
+        self.pipChatButtonSize = try container.decodeIfPresent(Int.self, forKey: .pipChatButtonSize) ?? defaults.pipChatButtonSize
+        self.pipChatButtonSizePercent = try container.decodeIfPresent(Int32.self, forKey: .pipChatButtonSizePercent) ?? defaults.pipChatButtonSizePercent
+        self.pipChatButtonAlphaPercent = try container.decodeIfPresent(Int32.self, forKey: .pipChatButtonAlphaPercent) ?? defaults.pipChatButtonAlphaPercent
+        self.pipChatButtonEnabled = try container.decodeIfPresent(Bool.self, forKey: .pipChatButtonEnabled) ?? defaults.pipChatButtonEnabled
+        self.pipAiApiKey = try container.decodeIfPresent(String.self, forKey: .pipAiApiKey) ?? defaults.pipAiApiKey
+        self.pipAiProvider = try container.decodeIfPresent(Int.self, forKey: .pipAiProvider) ?? defaults.pipAiProvider
+        self.pipAiAutoResponderEnabled = try container.decodeIfPresent(Bool.self, forKey: .pipAiAutoResponderEnabled) ?? defaults.pipAiAutoResponderEnabled
+        self.pipAiAutoResponderPrompt = try container.decodeIfPresent(String.self, forKey: .pipAiAutoResponderPrompt) ?? defaults.pipAiAutoResponderPrompt
+        self.pipAiAutoResponderWhitelist = try container.decodeIfPresent([Int64].self, forKey: .pipAiAutoResponderWhitelist) ?? defaults.pipAiAutoResponderWhitelist
+        self.pipTypingCooldownSeconds = try container.decodeIfPresent(Double.self, forKey: .pipTypingCooldownSeconds) ?? defaults.pipTypingCooldownSeconds
     }
 }
 
