@@ -1,0 +1,56 @@
+workflows:
+  pip-ios-standard:
+    name: Pip iOS (Standard)
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      xcode: 27.1
+      groups:
+        - ayugram_secrets
+      vars:
+        AYUGRAM_VARIANT: standard
+        AYUGRAM_CONFIGURATION: release_arm64
+    scripts:
+      - name: Init submodules and check environment
+        script: |
+          set -euo pipefail
+          git submodule sync --recursive
+          git submodule update --init --recursive
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          python3 --version
+          node --version
+          df -h .
+          sysctl -n hw.memsize hw.ncpu || true
+      - name: Check CI helpers
+        script: |
+          python3 -m unittest discover -s ci/tests -p 'test_*.py' -v
+      - name: Ensure Metal toolchain and ccache
+        script: |
+          set -euo pipefail
+          if ! xcrun metal --version >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          for attempt in $(seq 1 60); do
+            if xcrun metal --version; then
+              break
+            fi
+            sleep 5
+          done
+          xcrun metal --version
+          if ! command -v ccache >/dev/null 2>&1; then
+            brew install ccache
+          fi
+          ccache --version
+      - name: Check and build Pip IPA
+        script: |
+          set -euo pipefail
+          export AYUGRAM_BAZEL_CACHE="$HOME/telegram-bazel-cache"
+          export GITHUB_RUN_NUMBER="${PROJECT_BUILD_NUMBER:-1}"
+          python3 -u ci/ayugram_ci.py --source . --ci ci --output artifacts
+      - name: Cleanup generated credentials
+        script: |
+          python3 ci/ayugram_ci.py --source . --cleanup-only
+    artifacts:
+      - artifacts/*.ipa
+      - artifacts/build-manifest.json
