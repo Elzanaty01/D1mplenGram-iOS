@@ -45,11 +45,14 @@ workflows:
       - name: Check and build Pip IPA
         script: |
           set -euo pipefail
+          # Utilize Codemagic Mac mini M2 (8-Core / 12GB RAM) instead of GitHub's 2-core throttle
+          python3 -c "from pathlib import Path; p = Path('ci/ayugram_ci.py'); s = p.read_text(); s = s.replace('build --jobs=2', 'build --jobs=6').replace('SwiftCompile=1', 'SwiftCompile=3'); p.write_text(s)"
           export AYUGRAM_BAZEL_CACHE="$HOME/telegram-bazel-cache"
           export GITHUB_RUN_NUMBER="${PROJECT_BUILD_NUMBER:-1}"
           python3 -u ci/ayugram_ci.py --source . --ci ci --output artifacts
       - name: Cleanup generated credentials
         script: |
+          git checkout -- ci/ayugram_ci.py || true
           python3 ci/ayugram_ci.py --source . --cleanup-only
     artifacts:
       - artifacts/*.ipa
