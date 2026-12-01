@@ -487,10 +487,10 @@ final class D1mplenChatToolsManager {
 
     static func loadingFrames(for finalText: String) -> [String] {
         return [
-            "⏳ Загрузка… [░░░░░] 15%",
-            "⏳ Загрузка… [██░░░] 45%",
-            "⏳ Загрузка… [████░] 80%",
-            "✅ Готово 100%\n\n\(finalText)"
+            "⏳ Loading… [░░░░░] 15%",
+            "⏳ Loading… [██░░░] 45%",
+            "⏳ Loading… [████░] 80%",
+            "✅ Done 100%\n\n\(finalText)"
         ]
     }
 
@@ -507,8 +507,8 @@ final class D1mplenChatToolsManager {
         return [
             "🟢 [DECRYPTING 01001101] ░░░",
             "🟢 0x7F #$@!*&^ ~~~",
-            "🟢 РАСШИФРОВКА КАНАЛА...",
-            "🟢 ДАННЫЕ ВОССТАНОВЛЕНЫ:",
+            "🟢 DECRYPTING CHANNEL...",
+            "🟢 DATA RESTORED:",
             finalText
         ]
     }
@@ -536,36 +536,36 @@ final class D1mplenChatToolsManager {
 
     static func brickLoadingFrames(for finalText: String) -> [String] {
         return [
-            "🧱 Загрузка системы... [■□□□□] 20%",
-            "🧱 Загрузка системы... [■■■□□] 60%",
-            "🧱 Загрузка системы... [■■■■□] 85%",
-            "✅ Доступ открыт 100%\n\n\(finalText)"
+            "🧱 System loading... [■□□□□] 20%",
+            "🧱 System loading... [■■■□□] 60%",
+            "🧱 System loading... [■■■■□] 85%",
+            "✅ Access granted 100%\n\n\(finalText)"
         ]
     }
 
     static func explosionFrames(for finalText: String) -> [String] {
         return [
-            "💣 Таймер запущен: 3...",
-            "🧨 До взрыва: 2...",
-            "🔥 Готовность: 1...",
-            "💥 БУМ! 💥\n\n\(finalText)"
+            "💣 Timer started: 3...",
+            "🧨 Detonation in: 2...",
+            "🔥 Ready: 1...",
+            "💥 BOOM! 💥\n\n\(finalText)"
         ]
     }
 
     static func neonSignFrames(for finalText: String) -> [String] {
         return [
-            "💡 [ Неон выключен ]",
-            "⚡ [ Щёлк... Мигает... ]",
-            "🌟 [ НЕОН ЗАГОРЕЛСЯ ]",
+            "💡 [ Neon Off ]",
+            "⚡ [ Flickering... ]",
+            "🌟 [ NEON ON ]",
             "✨ \(finalText) ✨"
         ]
     }
 
     static func flipTextFrames(for finalText: String) -> [String] {
         return [
-            "🔒 Передача секретного пакета...",
-            "🔄 Переворот ключа шифрования...",
-            "🔓 Пакет расшифрован:\n\n\(finalText)"
+            "🔒 Transmitting secret packet...",
+            "🔄 Rotating encryption key...",
+            "🔓 Packet decrypted:\n\n\(finalText)"
         ]
     }
 
@@ -646,7 +646,7 @@ func d1mplenConvertMessageVideoToRound(
     presentOverlay(
         UndoOverlayController(
             presentationData: presentationData,
-            content: .info(title: nil, text: "Подготовка видео для кружочка…", timeout: 2.0, customUndoText: nil),
+            content: .info(title: nil, text: "Preparing video message…", timeout: 2.0, customUndoText: nil),
             elevatedLayout: false,
             action: { _ in return false }
         )
@@ -671,7 +671,7 @@ func d1mplenConvertMessageVideoToRound(
             presentOverlay(
                 UndoOverlayController(
                     presentationData: presentationData,
-                    content: .info(title: nil, text: "Не удалось прочитать видеофайл", timeout: 2.5, customUndoText: nil),
+                    content: .info(title: nil, text: "Failed to read video file", timeout: 2.5, customUndoText: nil),
                     elevatedLayout: false,
                     action: { _ in return false }
                 )
@@ -707,7 +707,7 @@ private func d1mplenExportAndSendRoundVideo(
     presentOverlay(
         UndoOverlayController(
             presentationData: presentationData,
-            content: .info(title: nil, text: "Кодирование кружочка 384×384…", timeout: 3.0, customUndoText: nil),
+            content: .info(title: nil, text: "Encoding 384×384 video message…", timeout: 3.0, customUndoText: nil),
             elevatedLayout: false,
             action: { _ in return false }
         )
@@ -792,7 +792,7 @@ private func d1mplenExportAndSendRoundVideo(
                     presentOverlay(
                         UndoOverlayController(
                             presentationData: presentationData,
-                            content: .info(title: nil, text: "Ошибка конвертации в кружочек", timeout: 2.5, customUndoText: nil),
+                            content: .info(title: nil, text: "Failed to convert video message", timeout: 2.5, customUndoText: nil),
                             elevatedLayout: false,
                             action: { _ in return false }
                         )
@@ -896,7 +896,7 @@ extension ChatControllerImpl {
         let rawPeer = self.presentationInterfaceState.renderedPeer?.peer
         let enginePeer = rawPeer.map(EnginePeer.init)
         let isUserPeer = (rawPeer as? TelegramUser)?.botInfo == nil && (rawPeer is TelegramUser) && peerId != self.context.account.peerId
-        let displayName = enginePeer?.debugDisplayTitle ?? "Контакт"
+        let displayName = enginePeer?.debugDisplayTitle ?? "Contact"
         let username = enginePeer?.addressName
         let threadId = self.chatLocation.threadId
         let silent = self.presentationInterfaceState.interfaceState.silentPosting
@@ -908,16 +908,16 @@ extension ChatControllerImpl {
         if isUserPeer {
             let isTracked = D1mplenTrackerStore.shared.isTracked(rawPeerId)
             if isTracked {
-                mainItems.append(ActionSheetButtonItem(title: "📡 В мониторинге · Статистика", color: .accent, action: { [weak self, weak sheet] in
+                mainItems.append(ActionSheetButtonItem(title: "📡 Tracking Active · Analytics", color: .accent, action: { [weak self, weak sheet] in
                     sheet?.dismissAnimated()
                     self?.d1mplenPresentTrackingOptions(peerId: peerId, displayName: displayName, username: username)
                 }))
             } else {
-                mainItems.append(ActionSheetButtonItem(title: "📡 В мониторинг (отслеживать чат)", color: .accent, action: { [weak self, weak sheet] in
+                mainItems.append(ActionSheetButtonItem(title: "📡 Start Tracking Contact", color: .accent, action: { [weak self, weak sheet] in
                     sheet?.dismissAnimated()
                     guard let self else { return }
                     D1mplenTrackerStore.shared.addOrUpdateContact(peerId: rawPeerId, displayName: displayName, username: username)
-                    self.d1mplenShowToast("Контакт добавлен в радар Pip")
+                    self.d1mplenShowToast("Contact added to Pip Radar")
                     self.chatDisplayNode.d1mplenRefreshButton()
                 }))
             }
@@ -925,7 +925,7 @@ extension ChatControllerImpl {
             let contact = D1mplenTrackerStore.shared.contact(for: rawPeerId)
             let isAiActive = contact?.aiAutoReplyEnabled ?? false
             let delay = contact?.aiAutoReplyDelaySeconds ?? 10
-            let aiBtnTitle = isAiActive ? "🤖 AI Автоответчик: ВКЛ (\(delay)с) — Выключить" : "🤖 Включить AI Автоответчик для чата"
+            let aiBtnTitle = isAiActive ? "🤖 AI Auto-Reply: ON (\(delay)s) — Turn Off" : "🤖 Enable AI Auto-Reply for Chat"
             mainItems.append(ActionSheetButtonItem(title: aiBtnTitle, color: isAiActive ? .destructive : .accent, action: { [weak self, weak sheet] in
                 sheet?.dismissAnimated()
                 guard let self else { return }
@@ -934,33 +934,33 @@ extension ChatControllerImpl {
                 }
                 let nextActive = !isAiActive
                 D1mplenTrackerStore.shared.updateAiSettings(for: rawPeerId, enabled: nextActive, delaySeconds: delay)
-                self.d1mplenShowToast(nextActive ? "🤖 AI Автоответчик включён для этого чата" : "AI Автоответчик отключён")
+                self.d1mplenShowToast(nextActive ? "🤖 AI Auto-Reply enabled for this chat" : "AI Auto-Reply disabled")
             }))
 
             let isPhantomBlocked = D1mplenTrackerStore.shared.isPhantomBlocked(rawPeerId)
-            let phantomBtnTitle = isPhantomBlocked ? "👻 Фантомный блок: ВКЛЮЧЁН (Снять)" : "👻 Фантомный блок (автоудаление у обоих)"
+            let phantomBtnTitle = isPhantomBlocked ? "👻 Phantom Block: ON (Disable)" : "👻 Phantom Block (Auto-Delete Both)"
             mainItems.append(ActionSheetButtonItem(title: phantomBtnTitle, color: isPhantomBlocked ? .destructive : .accent, action: { [weak self, weak sheet] in
                 sheet?.dismissAnimated()
                 guard let self else { return }
                 let newBlocked = D1mplenTrackerStore.shared.togglePhantomBlock(peerId: rawPeerId, displayName: displayName, username: username)
                 if newBlocked {
-                    self.d1mplenShowToast("👻 Фантомный блок ВКЛЮЧЁН. Все новые сообщения будут стираться у обоих!")
+                    self.d1mplenShowToast("👻 Phantom Block ON. All new messages will be auto-deleted for both sides!")
                 } else {
-                    self.d1mplenShowToast("Фантомный блок отключён")
+                    self.d1mplenShowToast("Phantom Block disabled")
                 }
             }))
         }
 
         if extra.d1mplenFakeStatusEnabled {
             if manager.isFakeStatusActive(for: peerId) {
-                mainItems.append(ActionSheetButtonItem(title: "⏹ Остановить фейк-статус", color: .destructive, action: { [weak self, weak sheet] in
+                mainItems.append(ActionSheetButtonItem(title: "⏹ Stop Fake Status", color: .destructive, action: { [weak self, weak sheet] in
                     sheet?.dismissAnimated()
                     guard let self else { return }
                     manager.stopFakeStatus(context: self.context, peerId: peerId, threadId: threadId)
-                    self.d1mplenShowToast("Фейк-статус остановлен")
+                    self.d1mplenShowToast("Fake status stopped")
                 }))
             } else {
-                mainItems.append(ActionSheetButtonItem(title: "🎭 Фейк-статус (печатает / кружок / ГС)", color: .accent, action: { [weak self, weak sheet] in
+                mainItems.append(ActionSheetButtonItem(title: "🎭 Fake Status (Typing / Video / Voice)", color: .accent, action: { [weak self, weak sheet] in
                     sheet?.dismissAnimated()
                     self?.d1mplenPresentFakeStatusPicker(peerId: peerId, threadId: threadId)
                 }))
@@ -969,14 +969,14 @@ extension ChatControllerImpl {
 
         if extra.d1mplenMassReactionsEnabled {
             if manager.isMassReactionActive(for: peerId) {
-                mainItems.append(ActionSheetButtonItem(title: "⏹ Остановить масс-реакции", color: .destructive, action: { [weak self, weak sheet] in
+                mainItems.append(ActionSheetButtonItem(title: "⏹ Stop Mass Reactions", color: .destructive, action: { [weak self, weak sheet] in
                     sheet?.dismissAnimated()
                     guard let self else { return }
                     manager.stopMassReactions(for: peerId)
-                    self.d1mplenShowToast("Масс-реакции остановлены")
+                    self.d1mplenShowToast("Mass reactions stopped")
                 }))
             } else {
-                mainItems.append(ActionSheetButtonItem(title: "❤️ Масс-реакции на N сообщений", color: .accent, action: { [weak self, weak sheet] in
+                mainItems.append(ActionSheetButtonItem(title: "❤️ Mass React to Last N Messages", color: .accent, action: { [weak self, weak sheet] in
                     sheet?.dismissAnimated()
                     self?.d1mplenPresentMassReactionsFilter(peerId: peerId)
                 }))
@@ -984,11 +984,11 @@ extension ChatControllerImpl {
         }
 
         if extra.d1mplenTextAnimEnabled {
-            mainItems.append(ActionSheetButtonItem(title: "✨ Анимация отправки текста", color: .accent, action: { [weak self, weak sheet] in
+            mainItems.append(ActionSheetButtonItem(title: "✨ Animated Text Send", color: .accent, action: { [weak self, weak sheet] in
                 sheet?.dismissAnimated()
                 self?.d1mplenPresentAnimationPicker(peerId: peerId, threadId: threadId, silent: silent)
             }))
-            mainItems.append(ActionSheetButtonItem(title: "🔤 Стилизация текста (ЛеСеНкА / Спойлер)", color: .accent, action: { [weak self, weak sheet] in
+            mainItems.append(ActionSheetButtonItem(title: "🔤 Text Styles (AlTeRnAtInG / Spoiler)", color: .accent, action: { [weak self, weak sheet] in
                 sheet?.dismissAnimated()
                 self?.d1mplenPresentTextStyler(peerId: peerId, threadId: threadId, silent: silent)
             }))
@@ -996,40 +996,40 @@ extension ChatControllerImpl {
 
         if extra.d1mplenSendWhenOnlineEnabled && isUserPeer {
             let queuedCount = D1mplenTrackerStore.shared.queuedMessages(for: rawPeerId).count
-            let queueSuffix = queuedCount > 0 ? " (\(queuedCount) в очереди)" : ""
-            mainItems.append(ActionSheetButtonItem(title: "🕒 Отправить когда зайдёт в сеть\(queueSuffix)", color: .accent, action: { [weak self, weak sheet] in
+            let queueSuffix = queuedCount > 0 ? " (\(queuedCount) queued)" : ""
+            mainItems.append(ActionSheetButtonItem(title: "🕒 Send When Online\(queueSuffix)", color: .accent, action: { [weak self, weak sheet] in
                 sheet?.dismissAnimated()
                 self?.d1mplenPromptSendWhenOnline(peerId: peerId, displayName: displayName, username: username, silent: silent)
             }))
         }
 
         if extra.d1mplenSelfDestructEnabled {
-            mainItems.append(ActionSheetButtonItem(title: "💣 Самоудаляющееся сообщение", color: .accent, action: { [weak self, weak sheet] in
+            mainItems.append(ActionSheetButtonItem(title: "💣 Self-Destructing Message", color: .accent, action: { [weak self, weak sheet] in
                 sheet?.dismissAnimated()
                 self?.d1mplenPresentSelfDestructPicker(peerId: peerId, threadId: threadId, silent: silent)
             }))
         }
 
         if extra.d1mplenCleanMyMessagesEnabled {
-            mainItems.append(ActionSheetButtonItem(title: "🧹 Очистить мои последние N", color: .destructive, action: { [weak self, weak sheet] in
+            mainItems.append(ActionSheetButtonItem(title: "🧹 Purge My Last N Messages", color: .destructive, action: { [weak self, weak sheet] in
                 sheet?.dismissAnimated()
                 self?.d1mplenPresentCleanCountPicker(peerId: peerId)
             }))
         }
 
-        mainItems.append(ActionSheetButtonItem(title: "🎲 Рандомайзер (Орёл/Решка, Да/Нет, Числа)", color: .accent, action: { [weak self, weak sheet] in
+        mainItems.append(ActionSheetButtonItem(title: "🎲 Randomizer (Coin, Yes/No, Number)", color: .accent, action: { [weak self, weak sheet] in
             sheet?.dismissAnimated()
             self?.d1mplenPresentMiniGames(peerId: peerId, threadId: threadId)
         }))
 
-        mainItems.append(ActionSheetButtonItem(title: "🧠 ИИ-Поиск чата по смыслу", color: .accent, action: { [weak self, weak sheet] in
+        mainItems.append(ActionSheetButtonItem(title: "🧠 AI Semantic Chat Search", color: .accent, action: { [weak self, weak sheet] in
             sheet?.dismissAnimated()
             guard let self else { return }
             self.push(pipSemanticChatFinderController(context: self.context))
         }))
 
         let settingsGroup = ActionSheetItemGroup(items: [
-            ActionSheetButtonItem(title: "⚙️ Настройки Pip Tools", color: .accent, action: { [weak self, weak sheet] in
+            ActionSheetButtonItem(title: "⚙️ Pip Tools Settings", color: .accent, action: { [weak self, weak sheet] in
                 sheet?.dismissAnimated()
                 guard let self else { return }
                 self.push(d1mplenGramSettingsScreen(context: self.context))
@@ -1055,11 +1055,11 @@ extension ChatControllerImpl {
         let sheet = ActionSheetController(presentationData: data)
         let rawId = peerId.toInt64()
         let isPhantomBlocked = D1mplenTrackerStore.shared.isPhantomBlocked(rawId)
-        let phantomTitle = isPhantomBlocked ? "👻 Фантомный блок: ВКЛЮЧЁН (Снять)" : "👻 Включить фантомный блок (автоудаление)"
+        let phantomTitle = isPhantomBlocked ? "👻 Phantom Block: ON (Disable)" : "👻 Enable Phantom Block (Auto-Delete)"
 
         sheet.setItemGroups([
             ActionSheetItemGroup(items: [
-                ActionSheetButtonItem(title: "📊 Открыть статистику", color: .accent, action: { [weak self, weak sheet] in
+                ActionSheetButtonItem(title: "📊 Open Analytics", color: .accent, action: { [weak self, weak sheet] in
                     sheet?.dismissAnimated()
                     guard let self else { return }
                     D1mplenTrackerStore.shared.addOrUpdateContact(peerId: peerId.toInt64(), displayName: displayName, username: username)
@@ -1070,15 +1070,15 @@ extension ChatControllerImpl {
                     guard let self else { return }
                     let newBlocked = D1mplenTrackerStore.shared.togglePhantomBlock(peerId: rawId, displayName: displayName, username: username)
                     if newBlocked {
-                        self.d1mplenShowToast("👻 Фантомный блок ВКЛЮЧЁН. Все новые сообщения будут стираться у обоих!")
+                        self.d1mplenShowToast("👻 Phantom Block ON. All new messages will be auto-deleted for both sides!")
                     } else {
-                        self.d1mplenShowToast("Фантомный блок отключён")
+                        self.d1mplenShowToast("Phantom Block disabled")
                     }
                 }),
-                ActionSheetButtonItem(title: "Убрать из мониторинга", color: .destructive, action: { [weak self, weak sheet] in
+                ActionSheetButtonItem(title: "Stop Tracking", color: .destructive, action: { [weak self, weak sheet] in
                     sheet?.dismissAnimated()
                     D1mplenTrackerStore.shared.removeContact(peerId.toInt64())
-                    self?.d1mplenShowToast("Мониторинг отключён для этого чата")
+                    self?.d1mplenShowToast("Tracking disabled for this chat")
                 })
             ]),
             ActionSheetItemGroup(items: [
@@ -1093,16 +1093,16 @@ extension ChatControllerImpl {
     private func d1mplenPresentFakeStatusPicker(peerId: EnginePeer.Id, threadId: Int64?) {
         let data = self.presentationData
         let choices: [(String, D1mplenFakeActivityKind)] = [
-            ("✍️ Печатает текст", .typing),
-            ("🎥 Записывает кружочек", .recordingRound),
-            ("🎤 Записывает голосовое", .recordingVoice),
-            ("🖼 Отправляет фото", .uploadingPhoto),
-            ("📹 Отправляет видео", .uploadingVideo),
-            ("🎮 Играет в игру", .playingGame),
-            ("👾 Выбирает стикер", .choosingSticker)
+            ("✍️ Typing text", .typing),
+            ("🎥 Recording video message", .recordingRound),
+            ("🎤 Recording voice message", .recordingVoice),
+            ("🖼 Uploading photo", .uploadingPhoto),
+            ("📹 Uploading video", .uploadingVideo),
+            ("🎮 Playing a game", .playingGame),
+            ("👾 Choosing a sticker", .choosingSticker)
         ]
         let sheet = ActionSheetController(presentationData: data)
-        var items: [ActionSheetItem] = [ActionSheetTextItem(title: "Выберите скрытый фейк-статус (в чат ничего не отправится)")]
+        var items: [ActionSheetItem] = [ActionSheetTextItem(title: "Choose a Fake Activity Status (nothing is sent)")]
         for (title, kind) in choices {
             items.append(ActionSheetButtonItem(title: title, color: .accent, action: { [weak self, weak sheet] in
                 sheet?.dismissAnimated()
@@ -1119,11 +1119,11 @@ extension ChatControllerImpl {
     private func d1mplenPresentFakeDurationPicker(peerId: EnginePeer.Id, threadId: Int64?, kind: D1mplenFakeActivityKind, label: String) {
         let data = self.presentationData
         let presets: [(String, Int)] = [
-            ("15 секунд", 15),
-            ("30 секунд", 30),
-            ("1 минута", 60),
-            ("3 минуты", 180),
-            ("5 минут", 300)
+            ("15 seconds", 15),
+            ("30 seconds", 30),
+            ("1 minute", 60),
+            ("3 minutes", 180),
+            ("5 minutes", 300)
         ]
         let applyDuration: (Int) -> Void = { [weak self] seconds in
             guard let self else { return }
@@ -1134,28 +1134,28 @@ extension ChatControllerImpl {
                 kind: kind,
                 durationSeconds: seconds,
                 onFinish: { [weak self] in
-                    self?.d1mplenShowToast("Фейк-статус завершён")
+                    self?.d1mplenShowToast("Fake status finished")
                 }
             )
-            self.d1mplenShowToast("\(label) · \(seconds)с")
+            self.d1mplenShowToast("\(label) · \(seconds)s")
         }
 
         let sheet = ActionSheetController(presentationData: data)
-        var items: [ActionSheetItem] = [ActionSheetTextItem(title: "\(label): длительность")]
+        var items: [ActionSheetItem] = [ActionSheetTextItem(title: "\(label): Duration")]
         for (title, seconds) in presets {
             items.append(ActionSheetButtonItem(title: title, color: .accent, action: { [weak sheet] in
                 sheet?.dismissAnimated()
                 applyDuration(seconds)
             }))
         }
-        items.append(ActionSheetButtonItem(title: "⏱ Своё время…", color: .accent, action: { [weak self, weak sheet] in
+        items.append(ActionSheetButtonItem(title: "⏱ Custom Duration…", color: .accent, action: { [weak self, weak sheet] in
             sheet?.dismissAnimated()
             guard let self else { return }
             let prompt = promptController(
                 context: self.context,
-                text: "Введите длительность в секундах (например 45 или 2m):",
+                text: "Enter duration in seconds (e.g. 45 or 2m):",
                 value: "45",
-                placeholder: "Секунды или 2m",
+                placeholder: "Seconds or 2m",
                 characterLimit: 12,
                 apply: { value in
                     guard let value, let parsed = D1mplenChatToolsManager.parseDurationSeconds(value), parsed > 0 else {
@@ -1178,16 +1178,16 @@ extension ChatControllerImpl {
         let sheet = ActionSheetController(presentationData: data)
         sheet.setItemGroups([
             ActionSheetItemGroup(items: [
-                ActionSheetTextItem(title: "Кому ставить реакции?"),
-                ActionSheetButtonItem(title: "Только собеседника", color: .accent, action: { [weak self, weak sheet] in
+                ActionSheetTextItem(title: "Which messages to react to?"),
+                ActionSheetButtonItem(title: "Theirs Only", color: .accent, action: { [weak self, weak sheet] in
                     sheet?.dismissAnimated()
                     self?.d1mplenPresentMassReactionsCount(peerId: peerId, filter: .incoming)
                 }),
-                ActionSheetButtonItem(title: "Только мои", color: .accent, action: { [weak self, weak sheet] in
+                ActionSheetButtonItem(title: "Mine Only", color: .accent, action: { [weak self, weak sheet] in
                     sheet?.dismissAnimated()
                     self?.d1mplenPresentMassReactionsCount(peerId: peerId, filter: .outgoing)
                 }),
-                ActionSheetButtonItem(title: "Все подряд", color: .accent, action: { [weak self, weak sheet] in
+                ActionSheetButtonItem(title: "All Messages", color: .accent, action: { [weak self, weak sheet] in
                     sheet?.dismissAnimated()
                     self?.d1mplenPresentMassReactionsCount(peerId: peerId, filter: .all)
                 })
@@ -1201,21 +1201,21 @@ extension ChatControllerImpl {
         let data = self.presentationData
         let counts = [5, 10, 20, 50, 100]
         let sheet = ActionSheetController(presentationData: data)
-        var items: [ActionSheetItem] = [ActionSheetTextItem(title: "Сколько последних сообщений?")]
+        var items: [ActionSheetItem] = [ActionSheetTextItem(title: "How many recent messages?")]
         for count in counts {
-            items.append(ActionSheetButtonItem(title: "Последние \(count)", color: .accent, action: { [weak self, weak sheet] in
+            items.append(ActionSheetButtonItem(title: "Last \(count)", color: .accent, action: { [weak self, weak sheet] in
                 sheet?.dismissAnimated()
                 self?.d1mplenPresentMassReactionsEmoji(peerId: peerId, filter: filter, count: count)
             }))
         }
-        items.append(ActionSheetButtonItem(title: "✏️ Своё количество…", color: .accent, action: { [weak self, weak sheet] in
+        items.append(ActionSheetButtonItem(title: "✏️ Custom Count…", color: .accent, action: { [weak self, weak sheet] in
             sheet?.dismissAnimated()
             guard let self else { return }
             let prompt = promptController(
                 context: self.context,
-                text: "Введите число сообщений (1–200):",
+                text: "Enter number of messages (1–200):",
                 value: "25",
-                placeholder: "Количество",
+                placeholder: "Count",
                 characterLimit: 4,
                 apply: { [weak self] value in
                     guard let self, let value, let num = Int(value.trimmingCharacters(in: .whitespacesAndNewlines)), num > 0 else {
@@ -1245,30 +1245,30 @@ extension ChatControllerImpl {
                 limit: count,
                 emoji: emoji,
                 onStarted: { [weak self] actual in
-                    self?.d1mplenShowToast("Ставлю \(emoji) на \(actual) сообщ.…")
+                    self?.d1mplenShowToast("Adding \(emoji) to \(actual) msgs…")
                 },
                 onDone: { [weak self] total in
-                    self?.d1mplenShowToast(total > 0 ? "Готово: \(emoji) на \(total) сообщ." : "Подходящие сообщения не найдены")
+                    self?.d1mplenShowToast(total > 0 ? "Done: \(emoji) on \(total) msgs" : "No matching messages found")
                 }
             )
         }
 
         let sheet = ActionSheetController(presentationData: data)
-        var items: [ActionSheetItem] = [ActionSheetTextItem(title: "Выберите реакцию для \(count) сообщ.")]
+        var items: [ActionSheetItem] = [ActionSheetTextItem(title: "Choose reaction for \(count) messages")]
         for emoji in emojis {
-            items.append(ActionSheetButtonItem(title: "\(emoji)  Реакция \(emoji)", color: .accent, action: { [weak sheet] in
+            items.append(ActionSheetButtonItem(title: "\(emoji)  React \(emoji)", color: .accent, action: { [weak sheet] in
                 sheet?.dismissAnimated()
                 run(emoji)
             }))
         }
-        items.append(ActionSheetButtonItem(title: "✏️ Свой эмодзи…", color: .accent, action: { [weak self, weak sheet] in
+        items.append(ActionSheetButtonItem(title: "✏️ Custom Emoji…", color: .accent, action: { [weak self, weak sheet] in
             sheet?.dismissAnimated()
             guard let self else { return }
             let prompt = promptController(
                 context: self.context,
-                text: "Введите один стандартный эмодзи для реакции:",
+                text: "Enter a standard emoji to react with:",
                 value: "🔥",
-                placeholder: "Эмодзи",
+                placeholder: "Emoji",
                 characterLimit: 8,
                 apply: { value in
                     guard let value else { return }
@@ -1289,26 +1289,26 @@ extension ChatControllerImpl {
     private func d1mplenPresentAnimationPicker(peerId: EnginePeer.Id, threadId: Int64?, silent: Bool) {
         let data = self.presentationData
         let styles: [(title: String, builder: (String) -> [String])] = [
-            ("⌨️ Печатная машинка", D1mplenChatToolsManager.typewriterFrames(for:)),
-            ("🟢 Матрица / Глитч", D1mplenChatToolsManager.hackFrames(for:)),
-            ("🧱 Загрузка системы 20% → 100%", D1mplenChatToolsManager.brickLoadingFrames(for:)),
-            ("🌈 Радужные сердца", D1mplenChatToolsManager.rainbowHeartFrames(for:)),
-            ("💥 Взрывной детонатор 3..2..1", D1mplenChatToolsManager.explosionFrames(for:)),
-            ("✨ Неоновая вывеска", D1mplenChatToolsManager.neonSignFrames(for:)),
-            ("🌊 Неоновая волна", D1mplenChatToolsManager.waveFrames(for:)),
-            ("🔓 Секретный пакет / Шифр", D1mplenChatToolsManager.flipTextFrames(for:))
+            ("⌨️ Typewriter", D1mplenChatToolsManager.typewriterFrames(for:)),
+            ("🟢 Matrix / Glitch", D1mplenChatToolsManager.hackFrames(for:)),
+            ("🧱 System Loading 20% → 100%", D1mplenChatToolsManager.brickLoadingFrames(for:)),
+            ("🌈 Rainbow Hearts", D1mplenChatToolsManager.rainbowHeartFrames(for:)),
+            ("💥 Countdown Boom 3..2..1", D1mplenChatToolsManager.explosionFrames(for:)),
+            ("✨ Neon Sign", D1mplenChatToolsManager.neonSignFrames(for:)),
+            ("🌊 Neon Wave", D1mplenChatToolsManager.waveFrames(for:)),
+            ("🔓 Secret Packet / Cipher", D1mplenChatToolsManager.flipTextFrames(for:))
         ]
         let sheet = ActionSheetController(presentationData: data)
-        var items: [ActionSheetItem] = [ActionSheetTextItem(title: "Выберите крутой эффект анимации")]
+        var items: [ActionSheetItem] = [ActionSheetTextItem(title: "Choose an Animation Effect")]
         for style in styles {
             items.append(ActionSheetButtonItem(title: style.title, color: .accent, action: { [weak self, weak sheet] in
                 sheet?.dismissAnimated()
                 guard let self else { return }
                 let prompt = promptController(
                     context: self.context,
-                    text: "Финальный текст сообщения:",
+                    text: "Final message text:",
                     value: "",
-                    placeholder: "Введите текст",
+                    placeholder: "Enter text",
                     characterLimit: 1000,
                     apply: { [weak self] value in
                         guard let self, let value else { return }
@@ -1323,7 +1323,7 @@ extension ChatControllerImpl {
                             frames: frames,
                             onComplete: { [weak self] ok in
                                 if !ok {
-                                    self?.d1mplenShowToast("Не удалось завершить анимацию", isSuccess: false)
+                                    self?.d1mplenShowToast("Failed to finish animation", isSuccess: false)
                                 }
                             }
                         )
@@ -1342,47 +1342,47 @@ extension ChatControllerImpl {
     private func d1mplenPresentMiniGames(peerId: EnginePeer.Id, threadId: Int64?) {
         let data = self.presentationData
         let sheet = ActionSheetController(presentationData: data)
-        var items: [ActionSheetItem] = [ActionSheetTextItem(title: "🎲 Мини-игры & Рандомайзер в чат")]
+        var items: [ActionSheetItem] = [ActionSheetTextItem(title: "🎲 Mini-Games & Randomizer")]
 
-        items.append(ActionSheetButtonItem(title: "🪙 Орёл или Решка (Монетка)", color: .accent, action: { [weak self, weak sheet] in
+        items.append(ActionSheetButtonItem(title: "🪙 Heads or Tails (Coin Flip)", color: .accent, action: { [weak self, weak sheet] in
             sheet?.dismissAnimated()
             guard let self else { return }
             let isHeads = Bool.random()
-            let result = isHeads ? "🪙 Подброшена монетка: **ОРЁЛ!** 🦅" : "🪙 Подброшена монетка: **РЕШКА!** 👑"
+            let result = isHeads ? "🪙 Coin Flip: **HEADS!** 🦅" : "🪙 Coin Flip: **TAILS!** 👑"
             D1mplenChatToolsManager.shared.sendPlainMessage(context: self.context, peerId: peerId, threadId: threadId, text: result)
-            self.d1mplenShowToast("Результат отправлен в чат")
+            self.d1mplenShowToast("Result sent to chat")
         }))
 
-        items.append(ActionSheetButtonItem(title: "❓ Да или Нет (Ответ судьбы)", color: .accent, action: { [weak self, weak sheet] in
+        items.append(ActionSheetButtonItem(title: "❓ Yes or No (Magic Answer)", color: .accent, action: { [weak self, weak sheet] in
             sheet?.dismissAnimated()
             guard let self else { return }
             let answers = [
-                "❓ Ответ судьбы: **ДА!** ✅",
-                "❓ Ответ судьбы: **НЕТ!** ❌",
-                "🤔 Ответ судьбы: **ВОЗМОЖНО...** 🔮",
-                "🎯 Ответ судьбы: **ОДНОЗНАЧНО ДА!** 🔥"
+                "❓ Answer: **YES!** ✅",
+                "❓ Answer: **NO!** ❌",
+                "🤔 Answer: **MAYBE...** 🔮",
+                "🎯 Answer: **DEFINITELY YES!** 🔥"
             ]
             let result = answers.randomElement()!
             D1mplenChatToolsManager.shared.sendPlainMessage(context: self.context, peerId: peerId, threadId: threadId, text: result)
-            self.d1mplenShowToast("Результат отправлен в чат")
+            self.d1mplenShowToast("Result sent to chat")
         }))
 
-        items.append(ActionSheetButtonItem(title: "🎲 Случайное число 1–100", color: .accent, action: { [weak self, weak sheet] in
+        items.append(ActionSheetButtonItem(title: "🎲 Random Number 1–100", color: .accent, action: { [weak self, weak sheet] in
             sheet?.dismissAnimated()
             guard let self else { return }
             let num = Int.random(in: 1...100)
-            let result = "🎲 Выпало число: **\(num)** (из 100) 🎯"
+            let result = "🎲 Rolled number: **\(num)** (out of 100) 🎯"
             D1mplenChatToolsManager.shared.sendPlainMessage(context: self.context, peerId: peerId, threadId: threadId, text: result)
-            self.d1mplenShowToast("Результат отправлен в чат")
+            self.d1mplenShowToast("Result sent to chat")
         }))
 
-        items.append(ActionSheetButtonItem(title: "🎲 Бросить игральный кубик (1–6)", color: .accent, action: { [weak self, weak sheet] in
+        items.append(ActionSheetButtonItem(title: "🎲 Roll a Die (1–6)", color: .accent, action: { [weak self, weak sheet] in
             sheet?.dismissAnimated()
             guard let self else { return }
             let dice = ["⚀ 1", "⚁ 2", "⚂ 3", "⚃ 4", "⚄ 5", "⚅ 6"]
-            let result = "🎲 Бросок кубика: **\(dice.randomElement()!)**"
+            let result = "🎲 Dice Roll: **\(dice.randomElement()!)**"
             D1mplenChatToolsManager.shared.sendPlainMessage(context: self.context, peerId: peerId, threadId: threadId, text: result)
-            self.d1mplenShowToast("Результат отправлен в чат")
+            self.d1mplenShowToast("Result sent to chat")
         }))
 
         sheet.setItemGroups([
@@ -1401,22 +1401,22 @@ extension ChatControllerImpl {
             case wordSpoilers
         }
         let choices: [(String, TextStyleKind)] = [
-            ("ЛеСеНкА (ПрИвЕт)", .alternating),
-            ("В р а з р я д к у", .spaced),
-            ("Наоборот (тевирП)", .reversed),
-            ("Спойлер на каждое слово", .wordSpoilers)
+            ("AlTeRnAtInG (HeLlO)", .alternating),
+            ("S p a c e d   O u t", .spaced),
+            ("Reversed (olleH)", .reversed),
+            ("Spoiler Every Word", .wordSpoilers)
         ]
         let sheet = ActionSheetController(presentationData: data)
-        var items: [ActionSheetItem] = [ActionSheetTextItem(title: "Стиль оформления перед отправкой")]
+        var items: [ActionSheetItem] = [ActionSheetTextItem(title: "Choose Text Style Before Sending")]
         for (title, kind) in choices {
             items.append(ActionSheetButtonItem(title: title, color: .accent, action: { [weak self, weak sheet] in
                 sheet?.dismissAnimated()
                 guard let self else { return }
                 let prompt = promptController(
                     context: self.context,
-                    text: "Введите текст:",
+                    text: "Enter text:",
                     value: "",
-                    placeholder: "Текст",
+                    placeholder: "Text",
                     characterLimit: 1000,
                     apply: { [weak self] value in
                         guard let self, let value else { return }
@@ -1468,9 +1468,9 @@ extension ChatControllerImpl {
     private func d1mplenPromptSendWhenOnline(peerId: EnginePeer.Id, displayName: String, username: String?, silent: Bool) {
         let prompt = promptController(
             context: self.context,
-            text: "Сообщение для «\(displayName)» улетит автоматически, как только он(а) появится в сети:",
+            text: "Message for '\(displayName)' will send automatically as soon as they come online:",
             value: "",
-            placeholder: "Текст сообщения",
+            placeholder: "Message text",
             characterLimit: 2000,
             apply: { [weak self] value in
                 guard let self, let value else { return }
@@ -1478,7 +1478,7 @@ extension ChatControllerImpl {
                 guard !trimmed.isEmpty else { return }
                 D1mplenTrackerStore.shared.addOrUpdateContact(peerId: peerId.toInt64(), displayName: displayName, username: username)
                 D1mplenTrackerStore.shared.enqueueOnlineMessage(peerId: peerId.toInt64(), text: trimmed, silent: silent)
-                self.d1mplenShowToast("Поставлено в очередь до входа в сеть")
+                self.d1mplenShowToast("Queued to send when online")
             }
         )
         self.present(prompt, in: .window(.root))
@@ -1490,9 +1490,9 @@ extension ChatControllerImpl {
             guard let self else { return }
             let prompt = promptController(
                 context: self.context,
-                text: "Текст сообщения (удалится у всех через \(seconds)с после доставки):",
+                text: "Message text (deletes for everyone \(seconds)s after delivery):",
                 value: "",
-                placeholder: "Секретный текст",
+                placeholder: "Secret message",
                 characterLimit: 1000,
                 apply: { [weak self] value in
                     guard let self, let value else { return }
@@ -1504,7 +1504,7 @@ extension ChatControllerImpl {
                         text: value,
                         seconds: seconds,
                         onScheduled: { [weak self] ok in
-                            self?.d1mplenShowToast(ok ? "Удалится через \(seconds)с" : "Ошибка запуска таймера", isSuccess: ok)
+                            self?.d1mplenShowToast(ok ? "Deletes in \(seconds)s" : "Failed to start timer", isSuccess: ok)
                         }
                     )
                 }
@@ -1513,21 +1513,21 @@ extension ChatControllerImpl {
         }
 
         let sheet = ActionSheetController(presentationData: data)
-        var items: [ActionSheetItem] = [ActionSheetTextItem(title: "Через сколько секунд удалить у всех?")]
+        var items: [ActionSheetItem] = [ActionSheetTextItem(title: "Delete for everyone after how many seconds?")]
         for sec in [5, 15, 30, 60] {
-            items.append(ActionSheetButtonItem(title: "\(sec) секунд", color: .accent, action: { [weak sheet] in
+            items.append(ActionSheetButtonItem(title: "\(sec) seconds", color: .accent, action: { [weak sheet] in
                 sheet?.dismissAnimated()
                 askText(sec)
             }))
         }
-        items.append(ActionSheetButtonItem(title: "⏱ Своё время…", color: .accent, action: { [weak self, weak sheet] in
+        items.append(ActionSheetButtonItem(title: "⏱ Custom Duration…", color: .accent, action: { [weak self, weak sheet] in
             sheet?.dismissAnimated()
             guard let self else { return }
             let prompt = promptController(
                 context: self.context,
-                text: "Таймер удаления в секундах (например 20 или 2m):",
+                text: "Self-destruct timer in seconds (e.g. 20 or 2m):",
                 value: "20",
-                placeholder: "Секунды",
+                placeholder: "Seconds",
                 characterLimit: 12,
                 apply: { value in
                     guard let value, let seconds = D1mplenChatToolsManager.parseDurationSeconds(value), seconds > 0 else { return }
@@ -1548,26 +1548,26 @@ extension ChatControllerImpl {
         let runClean: (Int) -> Void = { [weak self] count in
             guard let self else { return }
             D1mplenChatToolsManager.shared.cleanMyRecentMessages(context: self.context, peerId: peerId, count: count, completion: { [weak self] deleted in
-                self?.d1mplenShowToast(deleted > 0 ? "Удалено \(deleted) ваших сообщ." : "Ваших сообщений не найдено")
+                self?.d1mplenShowToast(deleted > 0 ? "Deleted \(deleted) of your msgs" : "No messages found")
             })
         }
 
         let sheet = ActionSheetController(presentationData: data)
-        var items: [ActionSheetItem] = [ActionSheetTextItem(title: "Удалить ваши последние сообщения у всех")]
+        var items: [ActionSheetItem] = [ActionSheetTextItem(title: "Delete your recent messages for everyone")]
         for count in [5, 10, 20, 50] {
-            items.append(ActionSheetButtonItem(title: "Удалить последние \(count)", color: .destructive, action: { [weak sheet] in
+            items.append(ActionSheetButtonItem(title: "Delete Last \(count)", color: .destructive, action: { [weak sheet] in
                 sheet?.dismissAnimated()
                 runClean(count)
             }))
         }
-        items.append(ActionSheetButtonItem(title: "✏️ Своё количество…", color: .accent, action: { [weak self, weak sheet] in
+        items.append(ActionSheetButtonItem(title: "✏️ Custom Count…", color: .accent, action: { [weak self, weak sheet] in
             sheet?.dismissAnimated()
             guard let self else { return }
             let prompt = promptController(
                 context: self.context,
-                text: "Сколько ваших последних сообщений удалить (1–100)?",
+                text: "How many of your recent messages to delete (1–100)?",
                 value: "15",
-                placeholder: "Количество",
+                placeholder: "Count",
                 characterLimit: 4,
                 apply: { value in
                     guard let value, let count = Int(value.trimmingCharacters(in: .whitespacesAndNewlines)), count > 0 else { return }
@@ -1611,13 +1611,13 @@ extension ChatControllerImpl {
             return true
         case ".fake":
             guard extra.d1mplenFakeStatusEnabled else {
-                self.d1mplenShowToast("Фейк-статусы выключены в настройках D1mplenGram", isSuccess: false)
+                self.d1mplenShowToast("Fake statuses are disabled in Pip Settings", isSuccess: false)
                 return true
             }
             let tokens = arg.split(whereSeparator: { $0.isWhitespace }).map { String($0).lowercased() }
             if tokens.first == "stop" {
                 manager.stopFakeStatus(context: self.context, peerId: peerId, threadId: threadId)
-                self.d1mplenShowToast("Фейк-статус остановлен")
+                self.d1mplenShowToast("Fake status stopped")
                 return true
             }
             let kind: D1mplenFakeActivityKind
@@ -1639,19 +1639,19 @@ extension ChatControllerImpl {
             }
             let seconds = tokens.dropFirst().first.flatMap(D1mplenChatToolsManager.parseDurationSeconds) ?? 30
             manager.startFakeStatus(context: self.context, peerId: peerId, threadId: threadId, kind: kind, durationSeconds: seconds, onFinish: { [weak self] in
-                self?.d1mplenShowToast("Фейк-статус завершён")
+                self?.d1mplenShowToast("Fake status finished")
             })
-            self.d1mplenShowToast("Скрытый фейк-статус запущен на \(seconds)с")
+            self.d1mplenShowToast("Fake status running for \(seconds)s")
             return true
         case ".like":
             guard extra.d1mplenMassReactionsEnabled else {
-                self.d1mplenShowToast("Масс-реакции выключены в настройках D1mplenGram", isSuccess: false)
+                self.d1mplenShowToast("Mass reactions are disabled in Pip Settings", isSuccess: false)
                 return true
             }
             let tokens = arg.split(whereSeparator: { $0.isWhitespace }).map(String.init)
             if tokens.first?.lowercased() == "stop" {
                 manager.stopMassReactions(for: peerId)
-                self.d1mplenShowToast("Масс-реакции остановлены")
+                self.d1mplenShowToast("Mass reactions stopped")
                 return true
             }
             var count = 20
@@ -1678,20 +1678,20 @@ extension ChatControllerImpl {
                 limit: count,
                 emoji: emoji,
                 onStarted: { [weak self] actual in
-                    self?.d1mplenShowToast("Ставлю \(emoji) на \(actual) сообщ.…")
+                    self?.d1mplenShowToast("Adding \(emoji) to \(actual) msgs…")
                 },
                 onDone: { [weak self] total in
-                    self?.d1mplenShowToast(total > 0 ? "Готово: \(emoji) на \(total) сообщ." : "Сообщения не найдены")
+                    self?.d1mplenShowToast(total > 0 ? "Done: \(emoji) on \(total) msgs" : "No messages found")
                 }
             )
             return true
         case ".type":
             guard extra.d1mplenTextAnimEnabled else {
-                self.d1mplenShowToast("Анимация текста выключена в настройках D1mplenGram", isSuccess: false)
+                self.d1mplenShowToast("Text animations are disabled in Pip Settings", isSuccess: false)
                 return true
             }
             guard !arg.isEmpty else {
-                self.d1mplenShowToast("Использование: .type ваш текст", isSuccess: false)
+                self.d1mplenShowToast("Usage: .type your text", isSuccess: false)
                 return true
             }
             manager.sendAnimatedMessage(
@@ -1704,12 +1704,12 @@ extension ChatControllerImpl {
             return true
         case ".timer":
             guard extra.d1mplenSelfDestructEnabled else {
-                self.d1mplenShowToast("Таймер самоуничтожения выключен в настройках D1mplenGram", isSuccess: false)
+                self.d1mplenShowToast("Self-destruct timer is disabled in Pip Settings", isSuccess: false)
                 return true
             }
             let sub = arg.split(maxSplits: 1, whereSeparator: { $0.isWhitespace }).map(String.init)
             guard sub.count == 2, let seconds = D1mplenChatToolsManager.parseDurationSeconds(sub[0]), seconds > 0 else {
-                self.d1mplenShowToast("Использование: .timer 15с текст", isSuccess: false)
+                self.d1mplenShowToast("Usage: .timer 15s your text", isSuccess: false)
                 return true
             }
             manager.sendSelfDestructMessage(
@@ -1720,33 +1720,33 @@ extension ChatControllerImpl {
                 text: sub[1],
                 seconds: seconds,
                 onScheduled: { [weak self] ok in
-                    self?.d1mplenShowToast(ok ? "Удалится через \(seconds)с" : "Ошибка запуска таймера", isSuccess: ok)
+                    self?.d1mplenShowToast(ok ? "Deletes in \(seconds)s" : "Failed to start timer", isSuccess: ok)
                 }
             )
             return true
         case ".online":
             guard extra.d1mplenSendWhenOnlineEnabled else {
-                self.d1mplenShowToast("Отправка при онлайне выключена в настройках", isSuccess: false)
+                self.d1mplenShowToast("Send When Online is disabled in Settings", isSuccess: false)
                 return true
             }
             guard !arg.isEmpty else {
-                self.d1mplenShowToast("Использование: .online ваш текст", isSuccess: false)
+                self.d1mplenShowToast("Usage: .online your text", isSuccess: false)
                 return true
             }
             let enginePeer = self.presentationInterfaceState.renderedPeer?.peer.map(EnginePeer.init)
-            let displayName = enginePeer?.debugDisplayTitle ?? "Контакт"
+            let displayName = enginePeer?.debugDisplayTitle ?? "Contact"
             D1mplenTrackerStore.shared.addOrUpdateContact(peerId: peerId.toInt64(), displayName: displayName, username: enginePeer?.addressName)
             D1mplenTrackerStore.shared.enqueueOnlineMessage(peerId: peerId.toInt64(), text: arg, silent: silent)
-            self.d1mplenShowToast("Поставлено в очередь до входа в сеть")
+            self.d1mplenShowToast("Queued to send when online")
             return true
         case ".clean":
             guard extra.d1mplenCleanMyMessagesEnabled else {
-                self.d1mplenShowToast("Очистка сообщений выключена в настройках", isSuccess: false)
+                self.d1mplenShowToast("Message purge is disabled in Settings", isSuccess: false)
                 return true
             }
             let count = Int(arg) ?? 10
             manager.cleanMyRecentMessages(context: self.context, peerId: peerId, count: count, completion: { [weak self] deleted in
-                self?.d1mplenShowToast(deleted > 0 ? "Удалено \(deleted) ваших сообщ." : "Ваших сообщений не найдено")
+                self?.d1mplenShowToast(deleted > 0 ? "Deleted \(deleted) of your msgs" : "No messages found")
             })
             return true
         default:

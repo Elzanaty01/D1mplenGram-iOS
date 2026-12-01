@@ -72,7 +72,7 @@ private enum PipCrossRadarEntry: ItemListNodeEntry {
                 presentationData: presentationData,
                 systemStyle: .glass,
                 icon: ayuGramRowIcon(icon, color: color),
-                title: "Объект \(slot)",
+                title: "Target \(slot)",
                 label: name,
                 sectionId: self.section,
                 style: .blocks,
@@ -157,8 +157,8 @@ public func pipCrossRadarScreen(context: AccountContext) -> ViewController {
             guard !tracked.isEmpty else {
                 let alert = textAlertController(
                     context: context,
-                    title: "Радар пуст",
-                    text: "Сначала добавьте людей в мониторинг через профиль контакта (⚡ Отслеживать в Pip).",
+                    title: "Radar Is Empty",
+                    text: "First add contacts to tracking via their profile or the Pip chat menu.",
                     actions: [TextAlertAction(type: .defaultAction, title: presentationData.strings.Common_OK, action: {})]
                 )
                 controllerRef?.present(alert, in: .window(.root))
@@ -167,9 +167,9 @@ public func pipCrossRadarScreen(context: AccountContext) -> ViewController {
 
             let sheet = ActionSheetController(presentationData: presentationData)
             var items: [ActionSheetItem] = []
-            items.append(ActionSheetTextItem(title: "Выберите Объект \(slot)"))
+            items.append(ActionSheetTextItem(title: "Select Target \(slot)"))
             for rawId in tracked {
-                let name = D1mplenTrackerStore.shared.contact(for: rawId)?.displayName ?? "Контакт \(rawId)"
+                let name = D1mplenTrackerStore.shared.contact(for: rawId)?.displayName ?? "Contact \(rawId)"
                 items.append(ActionSheetButtonItem(title: name, color: .accent, action: { [weak sheet] in
                     sheet?.dismissAnimated()
                     updateState { state in
@@ -204,13 +204,13 @@ public func pipCrossRadarScreen(context: AccountContext) -> ViewController {
     |> map { presentationData, state, _ -> (ItemListControllerState, (ItemListNodeState, Any)) in
         var entries: [PipCrossRadarEntry] = []
 
-        let name1 = state.peerId1.flatMap { D1mplenTrackerStore.shared.contact(for: $0)?.displayName } ?? "Нажмите для выбора"
-        let name2 = state.peerId2.flatMap { D1mplenTrackerStore.shared.contact(for: $0)?.displayName } ?? "Нажмите для выбора"
+        let name1 = state.peerId1.flatMap { D1mplenTrackerStore.shared.contact(for: $0)?.displayName } ?? "Tap to Select"
+        let name2 = state.peerId2.flatMap { D1mplenTrackerStore.shared.contact(for: $0)?.displayName } ?? "Tap to Select"
 
-        entries.append(.header(id: 100, section: .targets, text: "ЦЕЛИ ДЛЯ ПЕРЕКРЕСТНОГО АНАЛИЗА"))
+        entries.append(.header(id: 100, section: .targets, text: "CROSS-ANALYSIS TARGETS"))
         entries.append(.contactPicker(id: 110, slot: 1, name: name1, isSelected: state.peerId1 != nil))
         entries.append(.contactPicker(id: 120, slot: 2, name: name2, isSelected: state.peerId2 != nil))
-        entries.append(.footer(id: 130, section: .targets, text: "Шпионский радар сравнивает точные таймкоды заходов обоих людей и рассчитывает вероятность их активного личного диалога."))
+        entries.append(.footer(id: 130, section: .targets, text: "Cross-Radar compares exact online timestamps of both contacts and estimates the likelihood of overlapping chats."))
 
         if let id1 = state.peerId1, let id2 = state.peerId2, id1 != id2 {
             let sessions1 = D1mplenTrackerStore.shared.contact(for: id1)?.sessions ?? []
@@ -241,45 +241,45 @@ public func pipCrossRadarScreen(context: AccountContext) -> ViewController {
                 prob = min(98, max(12, overlaps.count * 14 + totalMins * 3))
             }
 
-            entries.append(.header(id: 200, section: .metrics, text: "АНАЛИТИКА СОВПАДЕНИЙ"))
+            entries.append(.header(id: 200, section: .metrics, text: "OVERLAP ANALYTICS"))
             entries.append(.metric(
                 id: 210,
                 symbol: "chart.line.uptrend.xyaxis",
                 color: prob >= 70 ? AyuGramRowColor.red : (prob >= 40 ? AyuGramRowColor.orange : AyuGramRowColor.blue),
-                title: "Вероятность личного общения",
+                title: "Chat Overlap Likelihood",
                 value: "\(prob)%"
             ))
             entries.append(.metric(
                 id: 220,
                 symbol: "link",
                 color: AyuGramRowColor.indigo,
-                title: "Синхронных сессий",
+                title: "Overlapping Sessions",
                 value: "\(overlaps.count)"
             ))
             entries.append(.metric(
                 id: 230,
                 symbol: "clock.arrow.2.circlepath",
                 color: AyuGramRowColor.teal,
-                title: "Общее время синхрона",
-                value: "\(totalMins)м \(totalSecs)с"
+                title: "Total Overlap Time",
+                value: "\(totalMins)m \(totalSecs)s"
             ))
 
-            entries.append(.header(id: 300, section: .log, text: "ИСХОДНЫЕ ТАЙМКОДЫ ПЕРЕСЕЧЕНИЙ"))
+            entries.append(.header(id: 300, section: .log, text: "OVERLAP TIMESTAMPS"))
             if overlaps.isEmpty {
-                entries.append(.empty(id: 310, text: "Синхронных заходов пока не зафиксировано. Оставьте радар активным: по мере накопления статистики здесь появятся точные временные интервалы."))
+                entries.append(.empty(id: 310, text: "No overlapping online sessions recorded yet. Keep tracking enabled and exact overlap intervals will appear here."))
             } else {
                 let df = DateFormatter()
                 df.dateFormat = "dd.MM HH:mm"
 
                 for (idx, ov) in overlaps.prefix(25).enumerated() {
                     let dateStr = df.string(from: Date(timeIntervalSince1970: ov.start))
-                    let durStr = "\(Int(ov.duration / 60))м \(Int(ov.duration) % 60)с"
+                    let durStr = "\(Int(ov.duration / 60))m \(Int(ov.duration) % 60)s"
                     entries.append(.overlapItem(id: 310 + idx, dateText: "⚡ \(dateStr)", durationText: durStr))
                 }
             }
         } else {
-            entries.append(.header(id: 300, section: .log, text: "СТАТУС РАДАРА"))
-            entries.append(.empty(id: 310, text: "Выберите двух разных пользователей из отслеживаемых контактов для запуска перекрестного анализа."))
+            entries.append(.header(id: 300, section: .log, text: "RADAR STATUS"))
+            entries.append(.empty(id: 310, text: "Select two different tracked contacts to start cross-overlap analysis."))
         }
 
         let leftButton = ItemListNavigationButton(
@@ -297,7 +297,7 @@ public func pipCrossRadarScreen(context: AccountContext) -> ViewController {
 
         let controllerState = ItemListControllerState(
             presentationData: ItemListPresentationData(presentationData),
-            title: .text("Синхронный радар"),
+            title: .text("Online Cross-Radar"),
             leftNavigationButton: leftButton,
             rightNavigationButton: nil,
             backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back)

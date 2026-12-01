@@ -71,27 +71,27 @@ public enum D1mplenTrackerEventKind: String, Codable, Equatable {
     public var displayTitle: String {
         switch self {
         case .online:
-            return "В сети"
+            return "Online"
         case .offline:
-            return "Вышел из сети"
+            return "Went offline"
         case .avatarChanged:
-            return "Смена аватарки"
+            return "Photo changed"
         case .nameChanged:
-            return "Смена имени"
+            return "Name changed"
         case .usernameChanged:
-            return "Смена @username"
+            return "@username changed"
         case .bioChanged:
-            return "Смена Bio"
+            return "Bio changed"
         case .typingStarted:
-            return "Печатает сообщение"
+            return "Typing message"
         case .recordingRound:
-            return "Записывает кружочек"
+            return "Recording video note"
         case .recordingVoice:
-            return "Записывает голосовое"
+            return "Recording voice note"
         case .uploadingMedia:
-            return "Отправляет медиа"
+            return "Uploading media"
         case .note:
-            return "Событие"
+            return "Event"
         }
     }
 }
@@ -182,7 +182,7 @@ public struct D1mplenTrackedContact: Codable, Equatable {
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.peerId = try c.decode(Int64.self, forKey: .peerId)
-        self.displayName = try c.decodeIfPresent(String.self, forKey: .displayName) ?? "Контакт"
+        self.displayName = try c.decodeIfPresent(String.self, forKey: .displayName) ?? "Contact"
         self.username = try c.decodeIfPresent(String.self, forKey: .username)
         self.about = try c.decodeIfPresent(String.self, forKey: .about)
         self.avatarId = try c.decodeIfPresent(String.self, forKey: .avatarId)
@@ -245,12 +245,12 @@ public struct D1mplenContactAnalytics: Equatable {
         let minutes = (total % 3600) / 60
         let secs = total % 60
         if hours > 0 {
-            return "\(hours)ч \(minutes)м"
+            return "\(hours)h \(minutes)m"
         }
         if minutes > 0 {
-            return "\(minutes)м \(secs)с"
+            return "\(minutes)m \(secs)s"
         }
-        return "\(secs)с"
+        return "\(secs)s"
     }
 
     public static func formatTimeOfDay(_ secondsFromMidnight: TimeInterval) -> String {
@@ -385,11 +385,11 @@ public final class D1mplenTrackerStore {
             } else {
                 var fresh = D1mplenTrackedContact(
                     peerId: entry.peerId,
-                    displayName: entry.displayName.isEmpty ? "Контакт \(entry.peerId)" : entry.displayName,
+                    displayName: entry.displayName.isEmpty ? "Contact \(entry.peerId)" : entry.displayName,
                     username: entry.username
                 )
                 fresh.events.insert(
-                    D1mplenTrackerEvent(kind: .note, detail: "Контакт добавлен в мониторинг"),
+                    D1mplenTrackerEvent(kind: .note, detail: "Contact added to tracking"),
                     at: 0
                 )
                 updated.append(fresh)
@@ -412,11 +412,11 @@ public final class D1mplenTrackerStore {
         } else {
             var fresh = D1mplenTrackedContact(
                 peerId: peerId,
-                displayName: displayName.isEmpty ? "Контакт \(peerId)" : displayName,
+                displayName: displayName.isEmpty ? "Contact \(peerId)" : displayName,
                 username: username
             )
             fresh.events.insert(
-                D1mplenTrackerEvent(kind: .note, detail: "Контакт добавлен в мониторинг"),
+                D1mplenTrackerEvent(kind: .note, detail: "Contact added to tracking"),
                 at: 0
             )
             self.state.contacts.append(fresh)
@@ -458,7 +458,7 @@ public final class D1mplenTrackerStore {
         if let index = self.state.contacts.firstIndex(where: { $0.peerId == peerId }) {
             self.state.contacts[index].sessions = []
             self.state.contacts[index].events = [
-                D1mplenTrackerEvent(kind: .note, detail: "Статистика очищена")
+                D1mplenTrackerEvent(kind: .note, detail: "Analytics cleared")
             ]
             self.state.contacts[index].typingCount = 0
             self.state.contacts[index].lastTypingAt = nil
@@ -570,13 +570,13 @@ public final class D1mplenTrackerStore {
         self.lock.lock()
         defer { self.lock.unlock() }
         if self.state.hasLifetimePro {
-            return "Pip Pro Навсегда 👑 (Пожизненно)"
+            return "Pip Pro Lifetime 👑"
         }
         if let expiry = self.state.proExpiryTimestamp, expiry > Date().timeIntervalSince1970 {
             let days = Int(ceil((expiry - Date().timeIntervalSince1970) / 86400.0))
-            return "Pip Pro (\(days) дн.) ⭐"
+            return "Pip Pro (\(days) days) ⭐"
         }
-        return "Базовый статус (без Pro) 🔒"
+        return "Basic Tier (No Pro) 🔒"
     }
 
     public func myReferralCode(myPeerId: Int64) -> String {
@@ -599,13 +599,13 @@ public final class D1mplenTrackerStore {
         defer { self.lock.unlock() }
 
         if self.state.activatedReferralCode != nil {
-            return (false, nil, "Вы уже активировали промокод ранее.")
+            return (false, nil, "You have already activated a promo code.")
         }
         guard let friendId = Self.parseReferralCode(raw), friendId > 0 else {
-            return (false, nil, "Неверный формат кода. Формат: PIP-123456789")
+            return (false, nil, "Invalid code format. Expected: PIP-123456789")
         }
         if abs(friendId) == abs(myPeerId) {
-            return (false, nil, "Нельзя активировать собственный промокод.")
+            return (false, nil, "You cannot activate your own promo code.")
         }
         return (true, friendId, nil)
     }
@@ -615,13 +615,13 @@ public final class D1mplenTrackerStore {
         defer { self.lock.unlock() }
 
         if self.state.activatedReferralCode != nil {
-            return (false, nil, "Вы уже активировали промокод ранее.")
+            return (false, nil, "You have already activated a promo code.")
         }
         guard let friendId = Self.parseReferralCode(raw), friendId > 0 else {
-            return (false, nil, "Неверный формат кода. Пример: PIP-123456789")
+            return (false, nil, "Invalid code format. Example: PIP-123456789")
         }
         if abs(friendId) == abs(myPeerId) {
-            return (false, nil, "Нельзя активировать собственный промокод.")
+            return (false, nil, "You cannot activate your own promo code.")
         }
 
         let canonicalCode = "PIP-\(abs(friendId))"
@@ -633,7 +633,7 @@ public final class D1mplenTrackerStore {
             self.state.proExpiryTimestamp = currentEnd + (30.0 * 86400.0)
         }
         self.saveAndNotifyLocked()
-        return (true, friendId, "Промокод успешно активирован! Вам начислено 30 дней Pip Pro 👑")
+        return (true, friendId, "Promo code activated! You received 30 days of Pip Pro 👑")
     }
 
     public func registerReferralCredit(fromPeerId: Int64) -> (credited: Bool, totalCount: Int, unlockedLifetime: Bool) {
@@ -700,7 +700,7 @@ public final class D1mplenTrackerStore {
                 if contact.sessions.count > 500 {
                     contact.sessions.removeFirst(contact.sessions.count - 500)
                 }
-                Self.appendEvent(&contact, kind: .online, detail: "Зашёл в сеть", now: now)
+                Self.appendEvent(&contact, kind: .online, detail: "Came online", now: now)
                 becameOnline = true
                 changed = true
             } else {
@@ -728,7 +728,7 @@ public final class D1mplenTrackerStore {
                 }
                 contact.isCurrentlyOnline = false
                 contact.lastSeenAt = max(contact.lastSeenAt ?? 0, endTs)
-                Self.appendEvent(&contact, kind: .offline, detail: "Вышел из сети", now: now)
+                Self.appendEvent(&contact, kind: .offline, detail: "Went offline", now: now)
                 becameOffline = true
                 changed = true
             }
@@ -793,8 +793,8 @@ public final class D1mplenTrackerStore {
         }
 
         if normalizedUsername != contact.username {
-            let oldStr = contact.username.map { "@\($0)" } ?? "скрыт"
-            let newStr = normalizedUsername.map { "@\($0)" } ?? "скрыт"
+            let oldStr = contact.username.map { "@\($0)" } ?? "hidden"
+            let newStr = normalizedUsername.map { "@\($0)" } ?? "hidden"
             let detail = "\(oldStr) → \(newStr)"
             contact.username = normalizedUsername
             Self.appendEvent(&contact, kind: .usernameChanged, detail: detail, now: now)
@@ -805,11 +805,11 @@ public final class D1mplenTrackerStore {
         if avatarId != contact.avatarId {
             let detail: String
             if avatarId == nil {
-                detail = "Удалил фото профиля"
+                detail = "Removed profile photo"
             } else if contact.avatarId == nil {
-                detail = "Установил новое фото профиля"
+                detail = "Set a new profile photo"
             } else {
-                detail = "Обновил аватарку"
+                detail = "Updated profile photo"
             }
             contact.avatarId = avatarId
             Self.appendEvent(&contact, kind: .avatarChanged, detail: detail, now: now)
@@ -823,8 +823,8 @@ public final class D1mplenTrackerStore {
                 contact.hasAboutBaseline = true
                 modified = true
             } else if normalizedAbout != contact.about {
-                let oldBio = contact.about ?? "пусто"
-                let newBio = normalizedAbout ?? "пусто"
+                let oldBio = contact.about ?? "empty"
+                let newBio = normalizedAbout ?? "empty"
                 let detail = "«\(Self.truncate(oldBio, limit: 48))» → «\(Self.truncate(newBio, limit: 48))»"
                 contact.about = normalizedAbout
                 Self.appendEvent(&contact, kind: .bioChanged, detail: detail, now: now)

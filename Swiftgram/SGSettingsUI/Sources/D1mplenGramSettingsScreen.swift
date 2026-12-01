@@ -174,15 +174,15 @@ private func d1mplenScreenEntries(
     let myCode = store.myReferralCode(myPeerId: myPeerId)
     let activatedCode = store.activatedReferralCode
 
-    entries.append(.header(id: 10, section: .proReferral, text: "👑 PIP PRO & РЕФЕРАЛЬНАЯ ПРОГРАММА"))
+    entries.append(.header(id: 10, section: .proReferral, text: "👑 PIP PRO & REFERRAL PROGRAM"))
     entries.append(.disclosure(
         id: 11,
         section: .proReferral,
         action: .shareReferral,
         symbol: "crown.fill",
         color: AyuGramRowColor.orange,
-        title: "Статус подписки Pip Pro",
-        label: isLifetime ? "Навсегда 👑" : (hasPro ? proStatus : "Базовый 🔒")
+        title: "Pip Pro Subscription Status",
+        label: isLifetime ? "Lifetime 👑" : (hasPro ? proStatus : "Basic 🔒")
     ))
     entries.append(.disclosure(
         id: 12,
@@ -190,8 +190,8 @@ private func d1mplenScreenEntries(
         action: .shareReferral,
         symbol: "person.3.fill",
         color: AyuGramRowColor.purple,
-        title: "Приглашено друзей",
-        label: "\(refCount) / 3 \(isLifetime ? "✅ (Безлимит)" : "")"
+        title: "Invited Friends",
+        label: "\(refCount) / 3 \(isLifetime ? "✅ (Unlimited)" : "")"
     ))
     entries.append(.disclosure(
         id: 13,
@@ -199,7 +199,7 @@ private func d1mplenScreenEntries(
         action: .copyReferralCode,
         symbol: "doc.on.doc.fill",
         color: AyuGramRowColor.blue,
-        title: "Мой промокод (скопировать)",
+        title: "My Promo Code (Copy)",
         label: myCode
     ))
     entries.append(.disclosure(
@@ -208,8 +208,8 @@ private func d1mplenScreenEntries(
         action: .shareReferral,
         symbol: "square.and.arrow.up.fill",
         color: AyuGramRowColor.green,
-        title: "Поделиться ссылкой с другом",
-        label: "+30 дн. за друга"
+        title: "Share Link with a Friend",
+        label: "+30 days / friend"
     ))
     if let activatedCode {
         entries.append(.disclosure(
@@ -218,7 +218,7 @@ private func d1mplenScreenEntries(
             action: .enterReferralCode,
             symbol: "checkmark.seal.fill",
             color: AyuGramRowColor.teal,
-            title: "Активированный код",
+            title: "Activated Code",
             label: activatedCode
         ))
     } else {
@@ -228,17 +228,17 @@ private func d1mplenScreenEntries(
             action: .enterReferralCode,
             symbol: "gift.fill",
             color: AyuGramRowColor.pink,
-            title: "Ввести промокод друга",
-            label: "+30 дней Pro"
+            title: "Enter Friend's Promo Code",
+            label: "+30 days Pro"
         ))
     }
     entries.append(.footer(
         id: 19,
         section: .proReferral,
-        text: "👑 Реферальная система Pip: делитесь промокодом с друзьями! 1 приглашённый = +30 дней Pip Pro. Пригласите 3 друзей и получите пожизненный статус Pip Pro НАВСЕГДА без каких-либо затрат!"
+        text: "👑 Pip Referral Program: share your promo code with friends! 1 invited friend = +30 days of Pip Pro. Invite 3 friends to unlock lifetime Pip Pro FOREVER for free!"
     ))
 
-    entries.append(.header(id: 100, section: .features, text: "ФУНКЦИИ PIP: АВТОМАТИЗАЦИЯ"))
+    entries.append(.header(id: 100, section: .features, text: "PIP FEATURES: AUTOMATION"))
     let currentAutoEmoji = extra.pipAutoLikeEmoji.isEmpty ? "👍" : extra.pipAutoLikeEmoji
     entries.append(.toggle(
         id: 110,
@@ -246,8 +246,8 @@ private func d1mplenScreenEntries(
         key: .autoLike,
         symbol: "hand.thumbsup.fill",
         color: AyuGramRowColor.pink,
-        title: "Авто-лайк входящих",
-        subtitle: "Ставить реакцию \(currentAutoEmoji) на каждое входящее сообщение от пользователей",
+        title: "Auto-React to Incoming Messages",
+        subtitle: "Automatically react with \(currentAutoEmoji) to every incoming message from users",
         value: extra.d1mplenAutoLike
     ))
     entries.append(.disclosure(
@@ -256,7 +256,7 @@ private func d1mplenScreenEntries(
         action: .pickAutoLikeEmoji,
         symbol: "face.smiling.fill",
         color: AyuGramRowColor.orange,
-        title: "Эмодзи для авто-лайка",
+        title: "Auto-React Emoji",
         label: currentAutoEmoji
     ))
     entries.append(.toggle(
@@ -265,25 +265,25 @@ private func d1mplenScreenEntries(
         key: .tabBarSearch,
         symbol: "magnifyingglass",
         color: AyuGramRowColor.blue,
-        title: "Кнопка поиска (лупа)",
-        subtitle: "Круглая кнопка поиска в правом нижнем углу панели вкладок",
+        title: "Search Button (Magnifier)",
+        subtitle: "Floating circular search button in the bottom-right corner of the tab bar",
         value: tabBarSearchEnabled
     ))
     entries.append(.footer(
         id: 130,
         section: .features,
-        text: "Авто-лайк срабатывает только в личных чатах на входящие сообщения от людей (боты и каналы игнорируются). Вы можете выбрать абсолютно любой эмодзи для реакции."
+        text: "Auto-react only triggers in private chats for incoming messages from people (bots and channels are ignored). You can choose any emoji for the reaction."
     ))
 
-    entries.append(.header(id: 150, section: .tracker, text: "ФУНКЦИИ PIP 2: РАДАР & НЕЙРОСЕТИ"))
+    entries.append(.header(id: 150, section: .tracker, text: "PIP FEATURES 2: RADAR & AI"))
     entries.append(.disclosure(
         id: 160,
         section: .tracker,
         action: .openTracker,
         symbol: "antenna.radiowaves.left.and.right",
         color: AyuGramRowColor.green,
-        title: "Мониторинг контактов и статистика",
-        label: trackedCount > 0 ? "\(trackedCount)" : "Выкл"
+        title: "Contact Monitoring & Analytics",
+        label: trackedCount > 0 ? "\(trackedCount)" : "Off"
     ))
     entries.append(.disclosure(
         id: 162,
@@ -291,7 +291,7 @@ private func d1mplenScreenEntries(
         action: .openCrossRadar,
         symbol: "crown.fill",
         color: AyuGramRowColor.orange,
-        title: "Синхронный радар онлайна",
+        title: "Online Cross-Radar",
         label: "Cross-Radar"
     ))
     let aiProviderTitle: String
@@ -307,7 +307,7 @@ private func d1mplenScreenEntries(
         action: .openAiChatFinder,
         symbol: "brain.head.profile",
         color: AyuGramRowColor.purple,
-        title: "ИИ-Поиск чата по смыслу",
+        title: "AI Semantic Chat Search",
         label: aiProviderTitle
     ))
     entries.append(.disclosure(
@@ -316,39 +316,39 @@ private func d1mplenScreenEntries(
         action: .setupAiApiKey,
         symbol: "key.fill",
         color: AyuGramRowColor.indigo,
-        title: "Свой API-ключ ИИ",
-        label: extra.pipAiApiKey.isEmpty ? "Не задан (Free)" : "Установлен ✅"
+        title: "Custom AI API Key",
+        label: extra.pipAiApiKey.isEmpty ? "Not Set (Free)" : "Configured ✅"
     ))
     entries.append(.footer(
         id: 170,
         section: .tracker,
-        text: "Отслеживание онлайна/офлайна, набора текста и записи кружков/ГС, смены аватарки/имени/Bio и подробная статистика активности по выбранным людям."
+        text: "Track online/offline status, typing and voice/video recording, avatar/name/bio changes, and detailed activity analytics for selected contacts."
     ))
 
-    entries.append(.header(id: 180, section: .chatTools, text: "ФУНКЦИИ PIP 3: ПЛАВАЮЩАЯ КНОПКА & СПЕЦ-ИНСТРУМЕНТЫ"))
+    entries.append(.header(id: 180, section: .chatTools, text: "PIP FEATURES 3: FLOATING BUTTON & CHAT TOOLS"))
     entries.append(.toggle(
         id: 181,
         section: .chatTools,
         key: .chatMenuEnabled,
         symbol: "crown.fill",
         color: AyuGramRowColor.orange,
-        title: "Плавающая кнопка Pip в чате",
-        subtitle: "Быстрое меню инструментов и мониторинга прямо в диалоге",
+        title: "Floating Pip Button in Chats",
+        subtitle: "Quick access menu for tools and tracking right inside chats",
         value: extra.d1mplenChatMenuEnabled && extra.pipChatButtonEnabled
     ))
-    entries.append(.header(id: 1814, section: .chatTools, text: "РАЗМЕР ЗНАЧКА КОРОНЫ В ЧАТЕ (35% — 150%)"))
+    entries.append(.header(id: 1814, section: .chatTools, text: "CHAT CROWN BUTTON SIZE (35% — 150%)"))
     entries.append(.slider(id: 1815, section: .chatTools, setting: .chatButtonSize, value: extra.pipChatButtonSizePercent))
-    entries.append(.header(id: 1816, section: .chatTools, text: "ПРОЗРАЧНОСТЬ ЗНАЧКА КОРОНЫ (0% — 100%)"))
+    entries.append(.header(id: 1816, section: .chatTools, text: "CHAT CROWN BUTTON OPACITY (0% — 100%)"))
     entries.append(.slider(id: 1817, section: .chatTools, setting: .chatButtonAlpha, value: extra.pipChatButtonAlphaPercent))
-    entries.append(.footer(id: 1818, section: .chatTools, text: "Плавно настраивайте размер и прозрачность значка Pip ползунками под ваш вкус. При 0% значок становится полностью невидимым."))
+    entries.append(.footer(id: 1818, section: .chatTools, text: "Smoothly adjust the size and opacity of the floating Pip button with the sliders. At 0%, the button becomes completely invisible."))
     entries.append(.toggle(
         id: 182,
         section: .chatTools,
         key: .videoToRoundEnabled,
         symbol: "record.circle",
         color: AyuGramRowColor.purple,
-        title: "Видео в кружочек (из чатов)",
-        subtitle: "Пункт «Отправить как кружок» в меню любого видео в чате",
+        title: "Video to Round Video (from Chats)",
+        subtitle: "Adds a 'Send as Video Message' option to any video's context menu",
         value: extra.d1mplenVideoToRoundEnabled
     ))
     entries.append(.toggle(
@@ -357,8 +357,8 @@ private func d1mplenScreenEntries(
         key: .fakeStatusEnabled,
         symbol: "theatermasks.fill",
         color: AyuGramRowColor.indigo,
-        title: "Фейк-статусы с таймером",
-        subtitle: "Печатает / кружок / голосовое на заданное время без сообщений",
+        title: "Timed Fake Activity Statuses",
+        subtitle: "Show typing / recording video / recording voice for a set duration without sending",
         value: extra.d1mplenFakeStatusEnabled
     ))
     entries.append(.toggle(
@@ -367,8 +367,8 @@ private func d1mplenScreenEntries(
         key: .massReactionsEnabled,
         symbol: "heart.fill",
         color: AyuGramRowColor.red,
-        title: "Масс-реакции",
-        subtitle: "Авто-реакции на последние N сообщений (5–100+ или своё число)",
+        title: "Mass Reactions",
+        subtitle: "Auto-react to the last N messages (5–100+ or custom count)",
         value: extra.d1mplenMassReactionsEnabled
     ))
     entries.append(.toggle(
@@ -377,8 +377,8 @@ private func d1mplenScreenEntries(
         key: .textAnimEnabled,
         symbol: "sparkles",
         color: AyuGramRowColor.pink,
-        title: "Анимации отправки текста",
-        subtitle: "Печатная машинка по словам, % загрузки, сердцебиение и стили",
+        title: "Text Send Animations",
+        subtitle: "Typewriter effect, loading bar, glitch, heartbeat, and custom text styles",
         value: extra.d1mplenTextAnimEnabled
     ))
     entries.append(.toggle(
@@ -387,8 +387,8 @@ private func d1mplenScreenEntries(
         key: .sendWhenOnlineEnabled,
         symbol: "clock.badge.checkmark.fill",
         color: AyuGramRowColor.teal,
-        title: "Отправка при входе в сеть",
-        subtitle: "Очередь сообщений — улетят в секунду, когда человек зайдёт онлайн",
+        title: "Send When Online",
+        subtitle: "Queue messages to send the instant a contact comes online",
         value: extra.d1mplenSendWhenOnlineEnabled
     ))
     entries.append(.toggle(
@@ -397,8 +397,8 @@ private func d1mplenScreenEntries(
         key: .selfDestructEnabled,
         symbol: "timer",
         color: AyuGramRowColor.orange,
-        title: "Таймер самоуничтожения",
-        subtitle: "Автоудаление вашего сообщения у обоих через заданные секунды",
+        title: "Self-Destruct Timer",
+        subtitle: "Auto-delete your message for both sides after a chosen number of seconds",
         value: extra.d1mplenSelfDestructEnabled
     ))
     entries.append(.toggle(
@@ -407,8 +407,8 @@ private func d1mplenScreenEntries(
         key: .cleanMyMessagesEnabled,
         symbol: "broom.fill",
         color: AyuGramRowColor.red,
-        title: "Очистка последних сообщений",
-        subtitle: "Быстрое удаление ваших последних N сообщений у всех",
+        title: "Purge Recent Messages",
+        subtitle: "Quickly delete your last N messages for everyone",
         value: extra.d1mplenCleanMyMessagesEnabled
     ))
     entries.append(.toggle(
@@ -417,25 +417,25 @@ private func d1mplenScreenEntries(
         key: .commandsEnabled,
         symbol: "terminal.fill",
         color: AyuGramRowColor.blue,
-        title: "Локальные .-команды",
-        subtitle: "Перехват до отправки: собеседник никогда не увидит саму команду",
+        title: "Local Dot-Commands (.)",
+        subtitle: "Intercepted before sending: the recipient never sees the command itself",
         value: extra.d1mplenCommandsEnabled
     ))
     entries.append(.footer(
         id: 199,
         section: .chatTools,
-        text: "Команды начинаются с точки и не отправляются в чат: .menu, .fake type/round/voice [сек], .like [число] [эмодзи], .type [текст], .timer [сек] [текст], .online [текст], .clean [число]."
+        text: "Commands start with a dot and are not sent to chat: .menu, .fake type/round/voice [sec], .like [count] [emoji], .type [text], .timer [sec] [text], .online [text], .clean [count]."
     ))
 
-    entries.append(.header(id: 200, section: .notifications, text: "УВЕДОМЛЕНИЯ (ЛИЧНЫЕ ЧАТЫ)"))
+    entries.append(.header(id: 200, section: .notifications, text: "NOTIFICATIONS (PRIVATE CHATS)"))
     entries.append(.toggle(
         id: 210,
         section: .notifications,
         key: .notifyEnabled,
         symbol: "bell.badge.fill",
         color: AyuGramRowColor.orange,
-        title: "Уведомления об удалениях и изменениях",
-        subtitle: "Показывать в ЛС, кто, что и когда удалил или изменил",
+        title: "Delete & Edit Notifications",
+        subtitle: "Show in private chats who deleted or edited what and when",
         value: extra.d1mplenNotifyEnabled
     ))
     if extra.d1mplenNotifyEnabled {
@@ -445,7 +445,7 @@ private func d1mplenScreenEntries(
             key: .notifyDeletes,
             symbol: "trash.fill",
             color: AyuGramRowColor.red,
-            title: "Удаления сообщений",
+            title: "Deleted Messages",
             subtitle: nil,
             value: extra.d1mplenNotifyDeletes
         ))
@@ -455,19 +455,19 @@ private func d1mplenScreenEntries(
             key: .notifyEdits,
             symbol: "pencil",
             color: AyuGramRowColor.orange,
-            title: "Изменения сообщений",
+            title: "Edited Messages",
             subtitle: nil,
             value: extra.d1mplenNotifyEdits
         ))
 
-        entries.append(.header(id: 300, section: .notificationTypes, text: "ТИПЫ СООБЩЕНИЙ"))
+        entries.append(.header(id: 300, section: .notificationTypes, text: "MESSAGE TYPES"))
         entries.append(.toggle(
             id: 310,
             section: .notificationTypes,
             key: .notifyText,
             symbol: "text.bubble.fill",
             color: AyuGramRowColor.blue,
-            title: "Текст",
+            title: "Text",
             subtitle: nil,
             value: extra.d1mplenNotifyText
         ))
@@ -477,7 +477,7 @@ private func d1mplenScreenEntries(
             key: .notifyRoundVideo,
             symbol: "record.circle.fill",
             color: AyuGramRowColor.purple,
-            title: "Кружки (видеосообщения)",
+            title: "Video Messages (Rounds)",
             subtitle: nil,
             value: extra.d1mplenNotifyRoundVideo
         ))
@@ -487,7 +487,7 @@ private func d1mplenScreenEntries(
             key: .notifyVoice,
             symbol: "waveform",
             color: AyuGramRowColor.teal,
-            title: "Голосовые сообщения",
+            title: "Voice Messages",
             subtitle: nil,
             value: extra.d1mplenNotifyVoice
         ))
@@ -497,7 +497,7 @@ private func d1mplenScreenEntries(
             key: .notifyPhoto,
             symbol: "photo.fill",
             color: AyuGramRowColor.green,
-            title: "Фото",
+            title: "Photos",
             subtitle: nil,
             value: extra.d1mplenNotifyPhoto
         ))
@@ -507,7 +507,7 @@ private func d1mplenScreenEntries(
             key: .notifyVideo,
             symbol: "video.fill",
             color: AyuGramRowColor.indigo,
-            title: "Видео",
+            title: "Videos",
             subtitle: nil,
             value: extra.d1mplenNotifyVideo
         ))
@@ -517,7 +517,7 @@ private func d1mplenScreenEntries(
             key: .notifyStickerGif,
             symbol: "face.smiling.fill",
             color: AyuGramRowColor.orange,
-            title: "Стикеры и GIF",
+            title: "Stickers & GIFs",
             subtitle: nil,
             value: extra.d1mplenNotifyStickerGif
         ))
@@ -527,32 +527,32 @@ private func d1mplenScreenEntries(
             key: .notifyOther,
             symbol: "doc.fill",
             color: AyuGramRowColor.gray,
-            title: "Файлы и прочее",
+            title: "Files & Other",
             subtitle: nil,
             value: extra.d1mplenNotifyOther
         ))
         entries.append(.footer(
             id: 380,
             section: .notificationTypes,
-            text: "Уведомления приходят только для личных чатов с пользователями (боты, каналы и Избранное игнорируются). Показывается имя, тип/текст сообщения и точное время. Нажатие откроет нужный чат."
+            text: "Notifications only fire for private chats with users (bots, channels, and Saved Messages are ignored). Shows name, message type/text, and exact time. Tapping opens the chat."
         ))
     } else {
         entries.append(.footer(
             id: 240,
             section: .notifications,
-            text: "Включите, чтобы получать уведомления об удалении или редактировании текста, кружков, голосовых и медиа в личных чатах."
+            text: "Enable to receive alerts when text, video messages, voice notes, or media are deleted or edited in private chats."
         ))
     }
 
-    entries.append(.header(id: 400, section: .backgroundPush, text: "ФОН И PUSH-УВЕДОМЛЕНИЯ"))
+    entries.append(.header(id: 400, section: .backgroundPush, text: "BACKGROUND & PUSH NOTIFICATIONS"))
     entries.append(.disclosure(
         id: 410,
         section: .backgroundPush,
         action: .setupBark,
         symbol: "iphone.radiowaves.left.and.right",
         color: barkConfigured ? AyuGramRowColor.green : AyuGramRowColor.orange,
-        title: "Настроить Bark Push (фоновые пуши)",
-        label: barkConfigured ? "Вкл" : "Выкл"
+        title: "Configure Bark Push (Background Alerts)",
+        label: barkConfigured ? "On" : "Off"
     ))
     entries.append(.toggle(
         id: 420,
@@ -560,14 +560,14 @@ private func d1mplenScreenEntries(
         key: .terminatedNotice,
         symbol: "bell.slash.fill",
         color: AyuGramRowColor.gray,
-        title: "Предупреждение при закрытии приложения",
-        subtitle: "Уведомлять при выгрузке из памяти («уведомления приостановлены»)",
+        title: "App Termination Warning",
+        subtitle: "Notify when swiped closed from memory ('notifications paused')",
         value: extra.d1mplenTerminatedNotice
     ))
     entries.append(.footer(
         id: 430,
         section: .backgroundPush,
-        text: "Когда Pip полностью выгружен из памяти (свайп вверх), iOS останавливает локальные процессы. Подключите бесплатное приложение Bark, чтобы получать пуши о сообщениях даже при закрытом приложении, либо включите «Фоновую службу» в настройках Pip → Стелс и приватность."
+        text: "When Pip is swiped closed from memory, iOS stops local background tasks. Connect the free Bark app to get push notifications even when closed, or enable Background Service in Pip Settings → Stealth & Privacy."
     ))
 
     return entries
@@ -667,7 +667,7 @@ public func d1mplenGramSettingsScreen(context: AccountContext) -> ViewController
         case .shareReferral:
             let myPeerId = context.account.peerId.toInt64()
             let myCode = D1mplenTrackerStore.shared.myReferralCode(myPeerId: myPeerId)
-            let shareText = "👑 Попробуй Pip — приватный клиент Telegram со скрытым чтением, анти-удалением сообщений, мониторингом онлайна и фантомной блокировкой!\n\nСкачай и активируй мой промокод в настройках Pip Tools: \(myCode) и получи 30 дней Pip Pro бесплатно!"
+            let shareText = "👑 Try Pip — a privacy-focused Telegram client with Ghost Mode, anti-delete, online radar, and phantom block!\n\nActivate my promo code in Pip Tools: \(myCode) to get 30 days of Pip Pro free!"
             let activityController = UIActivityViewController(activityItems: [shareText], applicationActivities: nil)
             if let window = context.sharedContext.mainWindow {
                 if let view = window.viewController?.view {
@@ -681,7 +681,7 @@ public func d1mplenGramSettingsScreen(context: AccountContext) -> ViewController
             let myCode = D1mplenTrackerStore.shared.myReferralCode(myPeerId: myPeerId)
             UIPasteboard.general.string = myCode
             let presentationData = context.sharedContext.currentPresentationData.with { $0 }
-            let alert = UIAlertController(title: "Промокод скопирован! 📋", message: "Ваш код \(myCode) скопирован в буфер обмена. Отправьте его друзьям, чтобы получать по +30 дней Pip Pro за каждого!", preferredStyle: .alert)
+            let alert = UIAlertController(title: "Promo Code Copied! 📋", message: "Your code \(myCode) has been copied to the clipboard. Share it with friends to earn +30 days of Pip Pro each!", preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: presentationData.strings.Common_OK, style: .default, handler: nil))
             context.sharedContext.mainWindow?.presentNative(alert)
         case .enterReferralCode:
@@ -689,21 +689,21 @@ public func d1mplenGramSettingsScreen(context: AccountContext) -> ViewController
             let store = D1mplenTrackerStore.shared
             if let active = store.activatedReferralCode {
                 let presentationData = context.sharedContext.currentPresentationData.with { $0 }
-                let alert = UIAlertController(title: "Промокод уже активен", message: "Вы уже активировали промокод \(active). Бонусные 30 дней Pip Pro начислены!", preferredStyle: .alert)
+                let alert = UIAlertController(title: "Promo Code Already Active", message: "You already activated promo code \(active). Your 30 bonus days of Pip Pro are active!", preferredStyle: .alert)
                 alert.addAction(UIAlertAction(title: presentationData.strings.Common_OK, style: .default, handler: nil))
                 context.sharedContext.mainWindow?.presentNative(alert)
                 return
             }
             presentInputPrompt(
                 context: context,
-                title: "🎁 Ввести промокод друга:",
+                title: "🎁 Enter Friend's Promo Code:",
                 initialValue: "PIP-",
                 placeholder: "PIP-123456789",
                 completion: { entered in
                     let result = store.applyFriendReferralCode(entered, myPeerId: myPeerId)
                     let presentationData = context.sharedContext.currentPresentationData.with { $0 }
                     let alert = UIAlertController(
-                        title: result.success ? "Успешно! 👑" : "Ошибка",
+                        title: result.success ? "Success! 👑" : "Error",
                         message: result.message,
                         preferredStyle: .alert
                     )
@@ -712,7 +712,7 @@ public func d1mplenGramSettingsScreen(context: AccountContext) -> ViewController
 
                     if result.success, let inviterId = result.inviterPeerId {
                         let inviterPeer = EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(abs(inviterId)))
-                        let msgText = "👑 Привет! Я установил Pip по твоему промокоду: PIP-\(abs(inviterId)). Твой бонус начислен!"
+                        let msgText = "👑 Hey! I installed Pip using your promo code: PIP-\(abs(inviterId)). Your bonus has been credited!"
                         let message: EnqueueMessage = .message(
                             text: msgText,
                             attributes: [],
@@ -742,20 +742,20 @@ public func d1mplenGramSettingsScreen(context: AccountContext) -> ViewController
         case .pickAutoLikeEmoji:
             let presentationData = context.sharedContext.currentPresentationData.with { $0 }
             let sheet = ActionSheetController(presentationData: presentationData)
-            var items: [ActionSheetItem] = [ActionSheetTextItem(title: "Выберите эмодзи для авто-лайка")]
+            var items: [ActionSheetItem] = [ActionSheetTextItem(title: "Choose Emoji for Auto-React")]
             for emoji in ["👍", "❤️", "🔥", "🤡", "⚡", "👑", "😍", "🎉", "💩"] {
                 items.append(ActionSheetButtonItem(title: "\(emoji)  \(emoji)", color: .accent, action: { [weak sheet] in
                     sheet?.dismissAnimated()
                     AyuGramSettings.shared.updateExtra { $0.pipAutoLikeEmoji = emoji }
                 }))
             }
-            items.append(ActionSheetButtonItem(title: "✏️ Ввести свой эмодзи…", color: .accent, action: { [weak sheet] in
+            items.append(ActionSheetButtonItem(title: "✏️ Enter Custom Emoji…", color: .accent, action: { [weak sheet] in
                 sheet?.dismissAnimated()
                 presentInputPrompt(
                     context: context,
-                    title: "Введите эмодзи для авто-лайка:",
+                    title: "Enter an emoji for auto-react:",
                     initialValue: AyuGramSettings.shared.extra.pipAutoLikeEmoji,
-                    placeholder: "Эмодзи",
+                    placeholder: "Emoji",
                     completion: { value in
                         AyuGramSettings.shared.updateExtra { $0.pipAutoLikeEmoji = value }
                     }
@@ -769,16 +769,16 @@ public func d1mplenGramSettingsScreen(context: AccountContext) -> ViewController
         case .pickButtonSize:
             let presentationData = context.sharedContext.currentPresentationData.with { $0 }
             let sheet = ActionSheetController(presentationData: presentationData)
-            var items: [ActionSheetItem] = [ActionSheetTextItem(title: "Размер плавающей кнопки Pip в чатах")]
-            items.append(ActionSheetButtonItem(title: "Маленький (34 pt)", color: .accent, action: { [weak sheet] in
+            var items: [ActionSheetItem] = [ActionSheetTextItem(title: "Floating Pip Button Size in Chats")]
+            items.append(ActionSheetButtonItem(title: "Small (34 pt)", color: .accent, action: { [weak sheet] in
                 sheet?.dismissAnimated()
                 AyuGramSettings.shared.updateExtra { $0.pipChatButtonSize = 0 }
             }))
-            items.append(ActionSheetButtonItem(title: "Средний (40 pt - стандарт)", color: .accent, action: { [weak sheet] in
+            items.append(ActionSheetButtonItem(title: "Medium (40 pt - Default)", color: .accent, action: { [weak sheet] in
                 sheet?.dismissAnimated()
                 AyuGramSettings.shared.updateExtra { $0.pipChatButtonSize = 1 }
             }))
-            items.append(ActionSheetButtonItem(title: "Большой (48 pt)", color: .accent, action: { [weak sheet] in
+            items.append(ActionSheetButtonItem(title: "Large (48 pt)", color: .accent, action: { [weak sheet] in
                 sheet?.dismissAnimated()
                 AyuGramSettings.shared.updateExtra { $0.pipChatButtonSize = 2 }
             }))
@@ -790,8 +790,8 @@ public func d1mplenGramSettingsScreen(context: AccountContext) -> ViewController
         case .setupAiApiKey:
             let presentationData = context.sharedContext.currentPresentationData.with { $0 }
             let sheet = ActionSheetController(presentationData: presentationData)
-            var items: [ActionSheetItem] = [ActionSheetTextItem(title: "Провайдер и API-Ключ ИИ")]
-            items.append(ActionSheetButtonItem(title: "✨ Бесплатный Llama 3.3 70B (без ключа)", color: .accent, action: { [weak sheet] in
+            var items: [ActionSheetItem] = [ActionSheetTextItem(title: "AI Provider & API Key")]
+            items.append(ActionSheetButtonItem(title: "✨ Free Llama 3.3 70B (No Key Required)", color: .accent, action: { [weak sheet] in
                 sheet?.dismissAnimated()
                 AyuGramSettings.shared.updateExtra { $0.pipAiProvider = 0; $0.pipAiApiKey = "" }
             }))
@@ -800,7 +800,7 @@ public func d1mplenGramSettingsScreen(context: AccountContext) -> ViewController
                 AyuGramSettings.shared.updateExtra { $0.pipAiProvider = 1 }
                 presentInputPrompt(
                     context: context,
-                    title: "API-ключ OpenAI (sk-...):",
+                    title: "OpenAI API Key (sk-...):",
                     initialValue: AyuGramSettings.shared.extra.pipAiApiKey,
                     placeholder: "sk-...",
                     completion: { value in
@@ -813,7 +813,7 @@ public func d1mplenGramSettingsScreen(context: AccountContext) -> ViewController
                 AyuGramSettings.shared.updateExtra { $0.pipAiProvider = 2 }
                 presentInputPrompt(
                     context: context,
-                    title: "API-ключ Google Gemini:",
+                    title: "Google Gemini API Key:",
                     initialValue: AyuGramSettings.shared.extra.pipAiApiKey,
                     placeholder: "AIza...",
                     completion: { value in
@@ -826,7 +826,7 @@ public func d1mplenGramSettingsScreen(context: AccountContext) -> ViewController
                 AyuGramSettings.shared.updateExtra { $0.pipAiProvider = 3 }
                 presentInputPrompt(
                     context: context,
-                    title: "API-ключ Groq (gsk_...):",
+                    title: "Groq API Key (gsk_...):",
                     initialValue: AyuGramSettings.shared.extra.pipAiApiKey,
                     placeholder: "gsk_...",
                     completion: { value in

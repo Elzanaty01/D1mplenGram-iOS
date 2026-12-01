@@ -97,13 +97,13 @@ private enum D1mplenTrackerListEntry: ItemListNodeEntry {
             let name = peer?.debugDisplayTitle ?? contact.displayName
             let statusText: String
             if contact.isCurrentlyOnline {
-                statusText = "🟢 В сети"
+                statusText = "🟢 Online"
             } else if todaySeconds > 0 {
-                statusText = "Сегодня \(D1mplenContactAnalytics.formatDuration(todaySeconds))"
+                statusText = "Today \(D1mplenContactAnalytics.formatDuration(todaySeconds))"
             } else if let lastSeen = contact.lastSeenAt {
-                statusText = "Был(а) \(d1mplenShortTime(lastSeen))"
+                statusText = "Last seen \(d1mplenShortTime(lastSeen))"
             } else {
-                statusText = "Ожидание"
+                statusText = "Waiting"
             }
             if let peer {
                 return ItemListDisclosureItem(
@@ -182,15 +182,15 @@ private func d1mplenTrackerListEntries(
 ) -> [D1mplenTrackerListEntry] {
     var entries: [D1mplenTrackerListEntry] = []
 
-    entries.append(.header(id: 100, section: .contacts, text: "ОТСЛЕЖИВАЕМЫЕ КОНТАКТЫ"))
+    entries.append(.header(id: 100, section: .contacts, text: "TRACKED CONTACTS"))
     entries.append(.selectContacts(
         id: 110,
-        title: "Выбрать контакты…",
-        label: contacts.isEmpty ? "Нет" : "\(contacts.count)"
+        title: "Select Contacts…",
+        label: contacts.isEmpty ? "None" : "\(contacts.count)"
     ))
 
     if contacts.isEmpty {
-        entries.append(.emptyNotice(id: 120, text: "Выберите людей — радар начнёт сбор статистики"))
+        entries.append(.emptyNotice(id: 120, text: "Select contacts to start tracking activity statistics"))
     } else {
         for (idx, contact) in contacts.enumerated() {
             let todaySeconds = D1mplenTrackerStore.shared.analytics(for: contact.peerId, now: now)?.todayOnlineSeconds ?? 0
@@ -207,17 +207,17 @@ private func d1mplenTrackerListEntries(
     entries.append(.footer(
         id: 290,
         section: .contacts,
-        text: "Нажмите на контакт, чтобы открыть подробную статистику: время в сети, среднее время захода/выхода, пиковый час, общие группы и лог событий. Также добавить контакт можно прямо в чате через кнопку «⚡»."
+        text: "Tap a contact to open detailed analytics: time online, average first/last seen, peak hour, shared groups, and event log. You can also add contacts directly inside a chat using the Pip button."
     ))
 
-    entries.append(.header(id: 300, section: .alerts, text: "УВЕДОМЛЕНИЯ МОНИТОРИНГА"))
+    entries.append(.header(id: 300, section: .alerts, text: "TRACKING ALERTS"))
     entries.append(.toggle(
         id: 310,
         key: .online,
         symbol: "circle.fill",
         color: AyuGramRowColor.green,
-        title: "Заход в сеть (Онлайн)",
-        subtitle: "Присылать уведомление, когда контакт появляется онлайн",
+        title: "Came Online",
+        subtitle: "Send a notification when a tracked contact comes online",
         value: extra.d1mplenTrackOnline
     ))
     entries.append(.toggle(
@@ -225,8 +225,8 @@ private func d1mplenTrackerListEntries(
         key: .offline,
         symbol: "moon.fill",
         color: AyuGramRowColor.gray,
-        title: "Выход из сети (Офлайн)",
-        subtitle: "Фиксировать завершение сессии и время в сети",
+        title: "Went Offline",
+        subtitle: "Log session end and total online duration",
         value: extra.d1mplenTrackOffline
     ))
     entries.append(.toggle(
@@ -234,8 +234,8 @@ private func d1mplenTrackerListEntries(
         key: .typing,
         symbol: "pencil.and.outline",
         color: AyuGramRowColor.blue,
-        title: "Печатает / записывает кружок или ГС",
-        subtitle: "Уведомлять и сохранять в лог, даже если человек передумал и не отправил",
+        title: "Typing / Recording Video or Voice",
+        subtitle: "Notify and log even if they cancel and never send",
         value: extra.d1mplenTrackTyping
     ))
     entries.append(.toggle(
@@ -243,7 +243,7 @@ private func d1mplenTrackerListEntries(
         key: .avatar,
         symbol: "person.crop.circle.fill",
         color: AyuGramRowColor.purple,
-        title: "Смена аватарки",
+        title: "Profile Photo Changed",
         subtitle: nil,
         value: extra.d1mplenTrackAvatar
     ))
@@ -252,14 +252,14 @@ private func d1mplenTrackerListEntries(
         key: .profile,
         symbol: "doc.text.fill",
         color: AyuGramRowColor.orange,
-        title: "Смена имени, @username и Bio",
+        title: "Name, @username & Bio Changed",
         subtitle: nil,
         value: extra.d1mplenTrackProfile
     ))
     entries.append(.footer(
         id: 390,
         section: .alerts,
-        text: "Технически Telegram шифрует несохранённый черновик на устройстве собеседника до нажатия «Отправить», а сторонние группы/каналы без вашего участия сервер не раскрывает. Поэтому радар точно фиксирует живые статусы (печатает / записывает / отправляет), смену профиля, историю онлайна и ваши общие группы."
+        text: "Telegram keeps unsent drafts local until sent and never exposes private groups you are not in. Radar accurately logs live activity states (typing / recording / uploading), profile updates, online history, and shared groups."
     ))
 
     return entries
@@ -308,7 +308,7 @@ public func d1mplenTrackerSettingsScreen(context: AccountContext) -> ViewControl
                 ContactMultiselectionControllerParams(
                     context: context,
                     mode: .chatSelection(.init(
-                        title: "Выбор для мониторинга",
+                        title: "Select Contacts to Track",
                         searchPlaceholder: data.strings.Common_Search,
                         selectedChats: Set(currentIds),
                         additionalCategories: nil,
@@ -346,7 +346,7 @@ public func d1mplenTrackerSettingsScreen(context: AccountContext) -> ViewControl
                 |> deliverOnMainQueue).startStandalone(next: { [weak picker] peerDict in
                     let mapped: [(peerId: Int64, displayName: String, username: String?)] = selectedPeerIds.map { id in
                         let peer = peerDict[id] ?? nil
-                        let title = peer?.debugDisplayTitle ?? "Контакт \(id.toInt64())"
+                        let title = peer?.debugDisplayTitle ?? "Contact \(id.toInt64())"
                         return (peerId: id.toInt64(), displayName: title, username: peer?.addressName)
                     }
                     D1mplenTrackerStore.shared.setTrackedPeers(mapped)
@@ -386,7 +386,7 @@ public func d1mplenTrackerSettingsScreen(context: AccountContext) -> ViewControl
         )
         let state = ItemListControllerState(
             presentationData: ItemListPresentationData(data),
-            title: .text("Мониторинг и статистика"),
+            title: .text("Monitoring & Analytics"),
             leftNavigationButton: nil,
             rightNavigationButton: nil,
             backNavigationButton: ItemListBackButton(title: data.strings.Common_Back)
@@ -539,7 +539,7 @@ private enum D1mplenStatsEntry: ItemListNodeEntry {
                 icon: ayuGramRowIcon("clock.badge.checkmark.fill", color: AyuGramRowColor.teal),
                 title: queued.text,
                 enabled: true,
-                label: "Отменить",
+                label: "Cancel",
                 sectionId: self.section,
                 style: .blocks,
                 disclosureStyle: .none,
@@ -598,20 +598,20 @@ private func d1mplenContactStatsEntries(
 
     let statusValue: String
     if let contact, contact.isCurrentlyOnline {
-        statusValue = "🟢 В сети"
+        statusValue = "🟢 Online"
     } else if let lastSeen = contact?.lastSeenAt {
-        statusValue = "Был(а) \(d1mplenShortTime(lastSeen))"
+        statusValue = "Last seen \(d1mplenShortTime(lastSeen))"
     } else {
-        statusValue = "Нет данных"
+        statusValue = "No data"
     }
 
-    entries.append(.header(id: 100, section: .summary, text: "АКТИВНОСТЬ И СТАТИСТИКА"))
+    entries.append(.header(id: 100, section: .summary, text: "ACTIVITY & ANALYTICS"))
     entries.append(.metric(
         id: 110,
         section: .summary,
         symbol: "dot.radiowaves.left.and.right",
         color: contact?.isCurrentlyOnline == true ? AyuGramRowColor.green : AyuGramRowColor.gray,
-        title: "Текущий статус",
+        title: "Current Status",
         label: statusValue,
         clickable: false,
         openProfile: false
@@ -621,8 +621,8 @@ private func d1mplenContactStatsEntries(
         section: .summary,
         symbol: "sun.max.fill",
         color: AyuGramRowColor.orange,
-        title: "В сети сегодня",
-        label: analytics.map { D1mplenContactAnalytics.formatDuration($0.todayOnlineSeconds) } ?? "0с",
+        title: "Online Today",
+        label: analytics.map { D1mplenContactAnalytics.formatDuration($0.todayOnlineSeconds) } ?? "0s",
         clickable: false,
         openProfile: false
     ))
@@ -631,8 +631,8 @@ private func d1mplenContactStatsEntries(
         section: .summary,
         symbol: "clock.fill",
         color: AyuGramRowColor.blue,
-        title: "Всего за всё время",
-        label: analytics.map { D1mplenContactAnalytics.formatDuration($0.totalOnlineSeconds) } ?? "0с",
+        title: "Total All-Time",
+        label: analytics.map { D1mplenContactAnalytics.formatDuration($0.totalOnlineSeconds) } ?? "0s",
         clickable: false,
         openProfile: false
     ))
@@ -641,8 +641,8 @@ private func d1mplenContactStatsEntries(
         section: .summary,
         symbol: "chart.bar.fill",
         color: AyuGramRowColor.indigo,
-        title: "В среднем в день",
-        label: analytics.map { D1mplenContactAnalytics.formatDuration($0.averageDailySeconds) } ?? "0с",
+        title: "Daily Average",
+        label: analytics.map { D1mplenContactAnalytics.formatDuration($0.averageDailySeconds) } ?? "0s",
         clickable: false,
         openProfile: false
     ))
@@ -651,7 +651,7 @@ private func d1mplenContactStatsEntries(
         section: .summary,
         symbol: "repeat",
         color: AyuGramRowColor.teal,
-        title: "Сессий / средняя",
+        title: "Sessions / Average",
         label: analytics.map { "\($0.sessionCount) · \(D1mplenContactAnalytics.formatDuration($0.averageSessionSeconds))" } ?? "0",
         clickable: false,
         openProfile: false
@@ -661,7 +661,7 @@ private func d1mplenContactStatsEntries(
         section: .summary,
         symbol: "sunrise.fill",
         color: AyuGramRowColor.pink,
-        title: "Средний первый заход",
+        title: "Average First Seen",
         label: analytics?.averageFirstSeenSecondsOfDay.map(D1mplenContactAnalytics.formatTimeOfDay) ?? "—",
         clickable: false,
         openProfile: false
@@ -671,7 +671,7 @@ private func d1mplenContactStatsEntries(
         section: .summary,
         symbol: "sunset.fill",
         color: AyuGramRowColor.purple,
-        title: "Средний последний выход",
+        title: "Average Last Seen",
         label: analytics?.averageLastSeenSecondsOfDay.map(D1mplenContactAnalytics.formatTimeOfDay) ?? "—",
         clickable: false,
         openProfile: false
@@ -681,7 +681,7 @@ private func d1mplenContactStatsEntries(
         section: .summary,
         symbol: "flame.fill",
         color: AyuGramRowColor.red,
-        title: "Пиковый час активности",
+        title: "Peak Activity Hour",
         label: analytics?.peakHour.map { String(format: "%02d:00–%02d:59", $0, $0) } ?? "—",
         clickable: false,
         openProfile: false
@@ -691,14 +691,14 @@ private func d1mplenContactStatsEntries(
         section: .summary,
         symbol: "keyboard.fill",
         color: AyuGramRowColor.blue,
-        title: "Попыток набора / записи",
+        title: "Typing / Recording Events",
         label: "\(analytics?.unsentTypingAttempts ?? 0)",
         clickable: false,
         openProfile: false
     ))
 
-    entries.append(.header(id: 200, section: .profile, text: "ПРОФИЛЬ И ОБЩИЕ ГРУППЫ"))
-    let usernameLabel = (peer?.addressName ?? contact?.username).map { "@\($0)" } ?? "нет"
+    entries.append(.header(id: 200, section: .profile, text: "PROFILE & SHARED GROUPS"))
+    let usernameLabel = (peer?.addressName ?? contact?.username).map { "@\($0)" } ?? "none"
     entries.append(.metric(
         id: 210,
         section: .profile,
@@ -709,7 +709,7 @@ private func d1mplenContactStatsEntries(
         clickable: false,
         openProfile: false
     ))
-    let bioLabel = contact?.about ?? "скрыто или пусто"
+    let bioLabel = contact?.about ?? "hidden or empty"
     entries.append(.metric(
         id: 220,
         section: .profile,
@@ -725,7 +725,7 @@ private func d1mplenContactStatsEntries(
         section: .profile,
         symbol: "arrow.triangle.2.circlepath",
         color: AyuGramRowColor.purple,
-        title: "Изменений профиля в логе",
+        title: "Logged Profile Changes",
         label: "\(analytics?.profileChangesCount ?? 0)",
         clickable: false,
         openProfile: false
@@ -736,13 +736,13 @@ private func d1mplenContactStatsEntries(
         section: .profile,
         symbol: "person.3.fill",
         color: AyuGramRowColor.green,
-        title: "Общие группы (профиль)",
-        label: groupCount.map { "\($0)" } ?? "Открыть",
+        title: "Shared Groups (Profile)",
+        label: groupCount.map { "\($0)" } ?? "Open",
         clickable: peer != nil,
         openProfile: true
     ))
 
-    entries.append(.header(id: 250, section: .profile, text: "ИНДИВИДУАЛЬНЫЕ УВЕДОМЛЕНИЯ"))
+    entries.append(.header(id: 250, section: .profile, text: "PER-CONTACT ALERTS"))
     let pOnline = contact?.trackPresence ?? true
     let pTyping = contact?.trackTyping ?? true
     let pVoice = contact?.trackVoiceAndVideo ?? true
@@ -753,8 +753,8 @@ private func d1mplenContactStatsEntries(
         section: .profile,
         symbol: "bell.badge.fill",
         color: AyuGramRowColor.green,
-        title: "Вход и выход из сети",
-        subtitle: "Уведомлять при заходе и выходе из онлайна",
+        title: "Online & Offline",
+        subtitle: "Notify when contact goes online or offline",
         value: pOnline,
         onToggle: { val in
             D1mplenTrackerStore.shared.updateAlertSettings(for: cPeerId, trackPresence: val, trackTyping: pTyping, trackVoiceAndVideo: pVoice)
@@ -765,8 +765,8 @@ private func d1mplenContactStatsEntries(
         section: .profile,
         symbol: "pencil.and.outline",
         color: AyuGramRowColor.blue,
-        title: "Печатает сообщение",
-        subtitle: "Уведомлять при наборе текста (с защитой от спама)",
+        title: "Typing a Message",
+        subtitle: "Notify when typing (with spam cooldown)",
         value: pTyping,
         onToggle: { val in
             D1mplenTrackerStore.shared.updateAlertSettings(for: cPeerId, trackPresence: pOnline, trackTyping: val, trackVoiceAndVideo: pVoice)
@@ -777,8 +777,8 @@ private func d1mplenContactStatsEntries(
         section: .profile,
         symbol: "waveform.circle.fill",
         color: AyuGramRowColor.purple,
-        title: "Записывает ГС или кружок",
-        subtitle: "Уведомлять при записи голосового сообщения или видео",
+        title: "Recording Voice or Video",
+        subtitle: "Notify when recording a voice or video message",
         value: pVoice,
         onToggle: { val in
             D1mplenTrackerStore.shared.updateAlertSettings(for: cPeerId, trackPresence: pOnline, trackTyping: pTyping, trackVoiceAndVideo: val)
@@ -787,16 +787,16 @@ private func d1mplenContactStatsEntries(
 
     let aiEnabled = contact?.aiAutoReplyEnabled ?? false
     let aiDelay = contact?.aiAutoReplyDelaySeconds ?? 10
-    let delayLabel = aiDelay == 0 ? "Сразу (без задержки)" : "\(aiDelay) сек."
+    let delayLabel = aiDelay == 0 ? "Instant (No Delay)" : "\(aiDelay) sec"
 
-    entries.append(.header(id: 280, section: .profile, text: "🤖 PIP AI АВТООТВЕТЧИК ДЛЯ ЭТОГО КОНТАКТА"))
+    entries.append(.header(id: 280, section: .profile, text: "🤖 PIP AI AUTO-RESPONDER FOR THIS CONTACT"))
     entries.append(.toggle(
         id: 281,
         section: .profile,
         symbol: "sparkles",
         color: AyuGramRowColor.orange,
-        title: "Умный автоответчик от моего имени",
-        subtitle: "ИИ читает контекст и отвечает в вашем стиле речи с имитацией набора текста",
+        title: "Smart Auto-Reply on My Behalf",
+        subtitle: "AI reads chat context and replies in your style while simulating typing",
         value: aiEnabled,
         onToggle: { val in
             D1mplenTrackerStore.shared.updateAiSettings(for: cPeerId, enabled: val, delaySeconds: aiDelay)
@@ -807,40 +807,40 @@ private func d1mplenContactStatsEntries(
         section: .profile,
         symbol: "timer",
         color: AyuGramRowColor.teal,
-        title: "Задержка перед ответом",
-        subtitle: "Нажмите тумблер для смены: \(delayLabel)",
+        title: "Reply Delay",
+        subtitle: "Toggle to cycle delay: \(delayLabel)",
         value: aiDelay > 0,
         onToggle: { _ in
             let nextDelay: Int32 = aiDelay == 0 ? 5 : (aiDelay == 5 ? 15 : (aiDelay == 15 ? 30 : (aiDelay == 30 ? 60 : 0)))
             D1mplenTrackerStore.shared.updateAiSettings(for: cPeerId, enabled: aiEnabled, delaySeconds: nextDelay)
         }
     ))
-    entries.append(.footer(id: 283, section: .profile, text: "Pip AI при входящем сообщении мгновенно включит индикатор «печатает...», выдержит выбранную паузу и отправит живой ответ точно в вашей манере."))
+    entries.append(.footer(id: 283, section: .profile, text: "When a message arrives, Pip AI immediately shows the 'typing...' indicator, waits the selected delay, and sends a natural reply matching your style."))
 
     let isPhantomBlocked = D1mplenTrackerStore.shared.isPhantomBlocked(cPeerId)
-    entries.append(.header(id: 290, section: .profile, text: "👻 СТЕЛС-БЛОКИРОВКА (ФАНТОМНЫЙ БЛОК)"))
+    entries.append(.header(id: 290, section: .profile, text: "👻 STEALTH BLOCK (PHANTOM BLOCK)"))
     entries.append(.toggle(
         id: 291,
         section: .profile,
         symbol: "nosign",
         color: AyuGramRowColor.red,
-        title: "Фантомный блок",
-        subtitle: isPhantomBlocked ? "ВКЛ: Любые входящие сообщения мгновенно стираются у обоих" : "Выкл: Обычный приём сообщений",
+        title: "Phantom Block",
+        subtitle: isPhantomBlocked ? "ON: All incoming messages are instantly deleted for both sides" : "Off: Normal message delivery",
         value: isPhantomBlocked,
         onToggle: { _ in
             let _ = D1mplenTrackerStore.shared.togglePhantomBlock(peerId: cPeerId, displayName: contact?.displayName, username: contact?.username)
         }
     ))
-    entries.append(.footer(id: 292, section: .profile, text: "Собеседник видит вас онлайн и может отправлять сообщения. Однако сразу после доставки сообщение автоматически стирается для обоих участников без звука и уведомлений."))
+    entries.append(.footer(id: 292, section: .profile, text: "The contact still sees you normally and can send messages, but every incoming message is silently auto-deleted for both sides immediately upon delivery."))
 
     if !queued.isEmpty {
-        entries.append(.header(id: 300, section: .queued, text: "ОЧЕРЕДЬ «ОТПРАВИТЬ ПРИ ВХОДЕ В СЕТЬ»"))
+        entries.append(.header(id: 300, section: .queued, text: "'SEND WHEN ONLINE' QUEUE"))
         for (idx, item) in queued.enumerated() {
             entries.append(.queuedRow(id: 310 + idx, message: item))
         }
     }
 
-    entries.append(.header(id: 400, section: .timeline, text: "ПОСЛЕДНИЕ СОБЫТИЯ"))
+    entries.append(.header(id: 400, section: .timeline, text: "RECENT EVENTS"))
     let recentEvents = Array((contact?.events ?? []).prefix(25))
     if recentEvents.isEmpty {
         entries.append(.metric(
@@ -848,7 +848,7 @@ private func d1mplenContactStatsEntries(
             section: .timeline,
             symbol: "tray",
             color: AyuGramRowColor.gray,
-            title: "Пока событий не зафиксировано",
+            title: "No events recorded yet",
             label: "",
             clickable: false,
             openProfile: false
@@ -859,10 +859,10 @@ private func d1mplenContactStatsEntries(
         }
     }
 
-    entries.append(.header(id: 500, section: .actions, text: "УПРАВЛЕНИЕ"))
-    entries.append(.actionRow(id: 510, title: "Открыть чат", destructive: false, actionKind: 1))
-    entries.append(.actionRow(id: 520, title: "Очистить статистику", destructive: true, actionKind: 2))
-    entries.append(.actionRow(id: 530, title: "Убрать из мониторинга", destructive: true, actionKind: 3))
+    entries.append(.header(id: 500, section: .actions, text: "ACTIONS"))
+    entries.append(.actionRow(id: 510, title: "Open Chat", destructive: false, actionKind: 1))
+    entries.append(.actionRow(id: 520, title: "Clear Analytics", destructive: true, actionKind: 2))
+    entries.append(.actionRow(id: 530, title: "Stop Tracking", destructive: true, actionKind: 3))
 
     return entries
 }
@@ -929,7 +929,7 @@ public func d1mplenContactStatsScreen(context: AccountContext, peerId: PeerId) -
         let now = Date().timeIntervalSince1970
         let analytics = D1mplenTrackerStore.shared.analytics(for: rawId, now: now)
         let queued = D1mplenTrackerStore.shared.queuedMessages(for: rawId)
-        let title = peer?.debugDisplayTitle ?? contact?.displayName ?? "Статистика"
+        let title = peer?.debugDisplayTitle ?? contact?.displayName ?? "Analytics"
         let entries = d1mplenContactStatsEntries(
             contact: contact,
             peer: peer,

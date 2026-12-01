@@ -196,7 +196,7 @@ final class D1mplenContactTracker {
             }
             let now = Date().timeIntervalSince1970
             let extra = AyuGramSettings.shared.extra
-            let fallbackName = D1mplenTrackerStore.shared.contact(for: rawPeerId)?.displayName ?? "Контакт \(rawPeerId)"
+            let fallbackName = D1mplenTrackerStore.shared.contact(for: rawPeerId)?.displayName ?? "Contact \(rawPeerId)"
             let peerTitle = peer?.debugDisplayTitle
             let displayName = (peerTitle?.isEmpty == false ? peerTitle : nil) ?? fallbackName
             let username = peer?.addressName
@@ -232,7 +232,7 @@ final class D1mplenContactTracker {
                                 accountId: accountId,
                                 account: account,
                                 peerId: rawPeerId,
-                                title: "🖼 \(displayName) обновил(а) аватарку",
+                                title: "🖼 \(displayName) updated profile photo",
                                 body: "\(change.detail) · \(Self.formatTime(now))",
                                 threadKey: "profile"
                             )
@@ -282,8 +282,8 @@ final class D1mplenContactTracker {
                     accountId: accountId,
                     account: account,
                     peerId: rawPeerId,
-                    title: "🟢 \(displayName) в сети",
-                    body: "Зашёл онлайн в \(Self.formatTime(now))",
+                    title: "🟢 \(displayName) is online",
+                    body: "Came online at \(Self.formatTime(now))",
                     threadKey: "presence"
                 )
             } else if allowPresence && transition.becameOffline && extra.d1mplenTrackOffline {
@@ -291,8 +291,8 @@ final class D1mplenContactTracker {
                     accountId: accountId,
                     account: account,
                     peerId: rawPeerId,
-                    title: "⚫ \(displayName) вышел(а) из сети",
-                    body: "Вышел из сети в \(Self.formatTime(now))",
+                    title: "⚫ \(displayName) went offline",
+                    body: "Went offline at \(Self.formatTime(now))",
                     threadKey: "presence"
                 )
             }
@@ -389,8 +389,8 @@ final class D1mplenContactTracker {
                 accountId: accountId,
                 account: account,
                 peerId: rawPeerId,
-                title: "⚡ Отправлено при входе в сеть",
-                body: "Доставлено для \(displayName) (\(enqueuedMessages.count) сообщ.)",
+                title: "⚡ Sent When Online",
+                body: "Delivered to \(displayName) (\(enqueuedMessages.count) msg(s))",
                 threadKey: "queue"
             )
         })
@@ -433,8 +433,8 @@ final class D1mplenContactTracker {
                         accountId: active?.id,
                         account: active?.account,
                         peerId: contact.peerId,
-                        title: "⚫ \(contact.displayName) вышел(а) из сети",
-                        body: "Вышел из сети в \(Self.formatTime(now))",
+                        title: "⚫ \(contact.displayName) went offline",
+                        body: "Went offline at \(Self.formatTime(now))",
                         threadKey: "presence"
                     )
                 }
@@ -445,15 +445,15 @@ final class D1mplenContactTracker {
     private static func mapInputActivity(_ activity: PeerInputActivity) -> (kind: D1mplenTrackerEventKind, detail: String)? {
         switch activity {
         case .typingText:
-            return (.typingStarted, "В окне личного чата")
+            return (.typingStarted, "In private chat")
         case .recordingInstantVideo:
-            return (.recordingRound, "Начал запись видеосообщения")
+            return (.recordingRound, "Started recording a video message")
         case .recordingVoice:
-            return (.recordingVoice, "Начал запись голосового")
+            return (.recordingVoice, "Started recording a voice message")
         case .uploadingPhoto:
-            return (.uploadingMedia, "Загружает фото")
+            return (.uploadingMedia, "Uploading a photo")
         case .uploadingVideo, .uploadingInstantVideo, .uploadingFile:
-            return (.uploadingMedia, "Загружает файл или видео")
+            return (.uploadingMedia, "Uploading a file or video")
         default:
             return nil
         }
@@ -507,39 +507,39 @@ final class D1mplenContactTracker {
                     guard !text.isEmpty else { continue }
                     if isOut {
                         userSampleLines.append(text)
-                        recentDialogLines.append("Я: \(text)")
+                        recentDialogLines.append("Me: \(text)")
                     } else {
-                        recentDialogLines.append("Собеседник: \(text)")
+                        recentDialogLines.append("Contact: \(text)")
                     }
                 }
             }
 
             if recentDialogLines.isEmpty {
-                recentDialogLines.append("Собеседник: \(incomingText)")
+                recentDialogLines.append("Contact: \(incomingText)")
             }
 
             let userStyleContext = userSampleLines.suffix(10).joined(separator: "\n")
             let recentDialogContext = recentDialogLines.suffix(12).joined(separator: "\n")
 
             let systemPrompt = """
-            Ты — персональный AI-автоответчик в Telegram. Ты отвечаешь от лица владельца аккаунта.
-            Твоя ГЛАВНАЯ цель — написать ответ так, чтобы собеседник не догадался, что пишет ИИ.
+            You are a personal Telegram AI auto-responder replying on behalf of the account owner.
+            Your MAIN goal is to write a natural reply so the contact cannot tell it was written by AI.
 
-            ПРИМЕРЫ СООБЩЕНИЙ ВЛАДЕЛЬЦА АККАУНТА (изучи его стиль, регистр, длину сообщений, сленг, смайлики):
-            \(userStyleContext.isEmpty ? "Короткие ответы по делу, дружелюбно, без формальностей" : userStyleContext)
+            EXAMPLES OF THE OWNER'S MESSAGES (study their style, casing, length, slang, emojis, and language):
+            \(userStyleContext.isEmpty ? "Short, friendly, casual replies to the point" : userStyleContext)
 
-            ПРАВИЛА:
-            1. Отвечай СТРОГО в стиле владельца (если он пишет с маленькой буквы — пиши с маленькой; если использует сленг или смайлики — используй их; если отвечает кратко — отвечай кратко).
-            2. НИКАКИХ фраз робота ("Я виртуальный помощник", "Здравствуйте!", "Чем могу помочь?").
-            3. Отвечай только готовым текстом сообщения. Никаких кавычек или пояснений.
+            RULES:
+            1. Match the owner's style and language STRICTLY (same casing, slang, emojis, and brevity).
+            2. NEVER use robotic assistant phrases ("I am an AI", "How can I help you?").
+            3. Output ONLY the ready message text — no quotes or explanations.
             """
 
             let userPrompt = """
-            Контекст последних сообщений в чате:
+            Recent chat context:
             \(recentDialogContext)
 
-            Последнее сообщение собеседника: "\(incomingText)"
-            Напиши ответ:
+            Contact's latest message: "\(incomingText)"
+            Write the reply:
             """
 
             pipAiComplete(system: systemPrompt, prompt: userPrompt, maxTokens: 200) { [weak self, weak account] responseText in
@@ -588,8 +588,8 @@ final class D1mplenContactTracker {
                                 accountId: account.id,
                                 account: account,
                                 peerId: peerId,
-                                title: "🤖 Pip AI ответил",
-                                body: "Для \(contact.displayName): «\(response)»",
+                                title: "🤖 Pip AI Replied",
+                                body: "To \(contact.displayName): '\(response)'",
                                 threadKey: "ai-reply"
                             )
                         })

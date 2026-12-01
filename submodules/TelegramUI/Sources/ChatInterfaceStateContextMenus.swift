@@ -1664,7 +1664,7 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
             let threadId = chatPresentationInterfaceState.chatLocation.threadId
             let silentPosting = chatPresentationInterfaceState.interfaceState.silentPosting
             let engineMsg = EngineMessage(message)
-            actions.append(.action(ContextMenuActionItem(text: "Отправить как кружок", icon: { theme in
+            actions.append(.action(ContextMenuActionItem(text: "Send as Video Message", icon: { theme in
                 let symbol = UIImage(systemName: "record.circle", withConfiguration: UIImage.SymbolConfiguration(pointSize: 20.0, weight: .regular))
                 return generateTintedImage(image: symbol, color: theme.actionSheet.primaryTextColor)
             }, action: { _, f in

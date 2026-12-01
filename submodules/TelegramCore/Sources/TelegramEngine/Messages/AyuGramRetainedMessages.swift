@@ -248,33 +248,33 @@ private func d1mplenClassifyMedia(_ media: [Media]) -> (D1mplenAlertMediaKind, S
             continue
         }
         if item is TelegramMediaImage {
-            return (.photo, "Фото")
+            return (.photo, "Photo")
         }
         if let file = item as? TelegramMediaFile {
             if file.isInstantVideo {
-                return (.roundVideo, d1mplenFormatDurationLabel("Кружок", file.duration))
+                return (.roundVideo, d1mplenFormatDurationLabel("Video Message", file.duration))
             }
             if file.isVoice {
-                return (.voice, d1mplenFormatDurationLabel("Голосовое", file.duration))
+                return (.voice, d1mplenFormatDurationLabel("Voice", file.duration))
             }
             if file.isSticker || file.isAnimatedSticker || file.isVideoSticker {
-                return (.stickerOrGif, "Стикер")
+                return (.stickerOrGif, "Sticker")
             }
             if file.isAnimated {
                 return (.stickerOrGif, "GIF")
             }
             if file.isVideo {
-                return (.video, d1mplenFormatDurationLabel("Видео", file.duration))
+                return (.video, d1mplenFormatDurationLabel("Video", file.duration))
             }
             if file.mimeType.hasPrefix("image/") {
-                return (.photo, "Фото")
+                return (.photo, "Photo")
             }
             let name = file.fileName.flatMap { $0.isEmpty ? nil : $0 }
-            return (.other, name.map { "Файл (\($0))" } ?? "Файл")
+            return (.other, name.map { "File (\($0))" } ?? "File")
         }
-        return (.other, "Вложение")
+        return (.other, "Attachment")
     }
-    return (.text, "Текст")
+    return (.text, "Text")
 }
 
 private func d1mplenCompactText(_ raw: String, limit: Int = 110) -> String {
@@ -359,7 +359,7 @@ private func d1mplenCollectDeleteAlerts(transaction: Transaction, ids: [MessageI
             }
             var summary = parts.joined(separator: ", ")
             if items.count > 3 {
-                summary += " и ещё \(items.count - 3)"
+                summary += " and \(items.count - 3) more"
             }
             events.append(D1mplenMessageAlertEvent(
                 peerId: peerId.toInt64(),

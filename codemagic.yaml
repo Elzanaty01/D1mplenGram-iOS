@@ -10,7 +10,7 @@ workflows:
       vars:
         AYUGRAM_VARIANT: standard
         AYUGRAM_CONFIGURATION: release_arm64
-        AYUGRAM_BUILD_NUMBER: "4"
+        AYUGRAM_BUILD_NUMBER: "5"
         SOFT_TIMEOUT_SECONDS: "5700"
     scripts:
       - name: Init submodules and check environment

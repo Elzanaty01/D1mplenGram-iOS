@@ -754,41 +754,41 @@ final class AyuGramBackgroundNotifier {
         if event.messageTimestamp > 0 && abs(event.eventTimestamp - event.messageTimestamp) >= 120 {
             let msgDate = Date(timeIntervalSince1970: TimeInterval(event.messageTimestamp))
             if Calendar.current.isDate(msgDate, inSameDayAs: eventDate) {
-                sentSuffix = " (от \(timeFormatter.string(from: msgDate)))"
+                sentSuffix = " (sent \(timeFormatter.string(from: msgDate)))"
             } else {
                 let dateFormatter = DateFormatter()
                 dateFormatter.locale = Locale(identifier: "ru_RU")
                 dateFormatter.dateFormat = "dd.MM HH:mm"
-                sentSuffix = " (от \(dateFormatter.string(from: msgDate)))"
+                sentSuffix = " (sent \(dateFormatter.string(from: msgDate)))"
             }
         }
 
-        let who = event.peerTitle.isEmpty ? "Собеседник" : event.peerTitle
+        let who = event.peerTitle.isEmpty ? "Contact" : event.peerTitle
         let title: String
         let body: String
         if event.isEdit {
-            title = "✏️ \(who) изменил(а) сообщение"
+            title = "✏️ \(who) edited a message"
             let newText = event.updatedTextPreview ?? ""
             if !event.textPreview.isEmpty && !newText.isEmpty && event.textPreview != newText {
-                body = "Было: «\(event.textPreview)» → Стало: «\(newText)» • в \(eventTime)\(sentSuffix)"
+                body = "Was: '\(event.textPreview)' → Now: '\(newText)' • at \(eventTime)\(sentSuffix)"
             } else if !event.textPreview.isEmpty && event.textPreview != newText {
-                body = "\(event.mediaLabel): было «\(event.textPreview)» → стало «\(newText.isEmpty ? "—" : newText)» • в \(eventTime)\(sentSuffix)"
+                body = "\(event.mediaLabel): was '\(event.textPreview)' → now '\(newText.isEmpty ? "—" : newText)' • at \(eventTime)\(sentSuffix)"
             } else if !newText.isEmpty && event.textPreview.isEmpty {
-                body = "\(event.mediaLabel): «\(newText)» • в \(eventTime)\(sentSuffix)"
+                body = "\(event.mediaLabel): '\(newText)' • at \(eventTime)\(sentSuffix)"
             } else {
-                body = "\(event.mediaLabel) (заменено медиа) • в \(eventTime)\(sentSuffix)"
+                body = "\(event.mediaLabel) (media replaced) • at \(eventTime)\(sentSuffix)"
             }
         } else if event.batchCount > 1 {
-            title = event.isIncoming ? "🗑 \(who) удалил(а) \(event.batchCount) сообщ." : "🗑 Удалено \(event.batchCount) сообщ. (\(who))"
-            body = "\(event.batchSummary ?? event.mediaLabel) • в \(eventTime)"
+            title = event.isIncoming ? "🗑 \(who) deleted \(event.batchCount) msgs" : "🗑 Deleted \(event.batchCount) msgs (\(who))"
+            body = "\(event.batchSummary ?? event.mediaLabel) • at \(eventTime)"
         } else {
-            title = event.isIncoming ? "🗑 \(who) удалил(а) сообщение" : "🗑 Удалено ваше сообщение (\(who))"
+            title = event.isIncoming ? "🗑 \(who) deleted a message" : "🗑 Your message was deleted (\(who))"
             if event.kind == .text {
-                body = event.textPreview.isEmpty ? "Текст • в \(eventTime)\(sentSuffix)" : "«\(event.textPreview)» • в \(eventTime)\(sentSuffix)"
+                body = event.textPreview.isEmpty ? "Text • at \(eventTime)\(sentSuffix)" : "'\(event.textPreview)' • at \(eventTime)\(sentSuffix)"
             } else if !event.textPreview.isEmpty {
-                body = "\(event.mediaLabel): «\(event.textPreview)» • в \(eventTime)\(sentSuffix)"
+                body = "\(event.mediaLabel): '\(event.textPreview)' • at \(eventTime)\(sentSuffix)"
             } else {
-                body = "\(event.mediaLabel) • в \(eventTime)\(sentSuffix)"
+                body = "\(event.mediaLabel) • at \(eventTime)\(sentSuffix)"
             }
         }
 
@@ -898,14 +898,14 @@ final class AyuGramBackgroundNotifier {
     ) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let expectedCode = "PIP-\(abs(accountPeerId.toInt64()))"
-        if trimmed.contains("Я установил Pip по твоему промокоду: \(expectedCode)") ||
-           (trimmed.contains("Я установил Pip по твоему промокоду") && trimmed.contains(expectedCode)) {
+        if trimmed.contains("using your promo code: \(expectedCode)") ||
+           (trimmed.contains("promo code") && trimmed.contains(expectedCode)) {
             let result = D1mplenTrackerStore.shared.registerReferralCredit(fromPeerId: senderPeerId)
             if result.credited {
-                let title = result.unlockedLifetime ? "👑 Pip Pro НАВСЕГДА РАЗБЛОКИРОВАН!" : "👑 Новый реферал в Pip!"
+                let title = result.unlockedLifetime ? "👑 Pip Pro LIFETIME UNLOCKED!" : "👑 New Pip Referral!"
                 let body = result.unlockedLifetime ?
-                    "Поздравляем! 3 друга установили Pip по вашей ссылке. Вам открыт Pip Pro навсегда!" :
-                    "Друг активировал ваш промокод! Начислено +30 дней Pip Pro (\(result.totalCount)/3)."
+                    "Congrats! 3 friends installed Pip using your code. Lifetime Pip Pro is now unlocked!" :
+                    "A friend activated your promo code! +30 days of Pip Pro added (\(result.totalCount)/3)."
                 self.postD1mplenCustomAlert(
                     accountId: accountId,
                     account: account,

@@ -39,7 +39,7 @@ def prepare_branding(source: Path):
 
     composer = source / 'Telegram/Telegram-iOS/AyuGram.icon'
     template = json.loads((source / 'Telegram/Telegram-iOS/Swiftgram.icon/icon.json').read_text())
-    template['fill']['linear-gradient'] = ['srgb:0.19,0.15,0.28,1.0', 'srgb:0.19,0.15,0.28,1.0']
+    template['fill']['linear-gradient'] = ['srgb:0.294,0.341,0.388,1.0', 'srgb:0.114,0.114,0.125,1.0']
     for group in template['groups']:
         for layer in group['layers']:
             layer['image-name'] = 'AyuClassic.png'

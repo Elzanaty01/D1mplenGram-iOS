@@ -84,7 +84,7 @@ private enum PipFinderEntry: ItemListNodeEntry {
                 dismissKeyboardOnEnter: true
             )
         case let .action(_, title, subtitle, inProgress):
-            let label = inProgress ? "Поиск…" : "Найти 🔍"
+            let label = inProgress ? "Searching…" : "Search 🔍"
             return ItemListActionItem(
                 presentationData: presentationData,
                 title: title,
@@ -105,7 +105,7 @@ private enum PipFinderEntry: ItemListNodeEntry {
                 context: args.context,
                 iconPeer: peer,
                 title: title,
-                label: "Перейти 💬",
+                label: "Open 💬",
                 additionalDetailLabel: detail,
                 sectionId: self.section,
                 style: .blocks,
@@ -206,13 +206,13 @@ public func pipSemanticChatFinderController(context: AccountContext) -> ViewCont
                     var promptLines: [String] = []
 
                     if !foundMessages.isEmpty {
-                        promptLines.append("--- НАЙДЕННЫЕ СООБЩЕНИЯ В ПЕРЕПИСКЕ ---")
+                        promptLines.append("--- MATCHED MESSAGES IN CHATS ---")
                         for (idx, m) in foundMessages.prefix(15).enumerated() {
                             let peerId = m.id.peerId
                             let peerObj = peers.first(where: { $0.id == peerId })
-                            let title = peerObj?.debugDisplayTitle ?? "Чат \(peerId.toInt64())"
+                            let title = peerObj?.debugDisplayTitle ?? "Chat \(peerId.toInt64())"
                             let snippet = String(m.text.prefix(120)).replacingOccurrences(of: "\n", with: " ")
-                            promptLines.append("[\(idx + 1)] Чат: «\(title)» | ID: \(peerId.toInt64()) | Сообщение: \"\(snippet)\"")
+                            promptLines.append("[\(idx + 1)] Chat: '\(title)' | ID: \(peerId.toInt64()) | Message: \"\(snippet)\"")
                             if !candidates.contains(where: { $0.peerId == peerId }) {
                                 candidates.append(PipChatCandidate(peerId: peerId, title: title, username: peerObj?.addressName))
                             }
@@ -222,7 +222,7 @@ public func pipSemanticChatFinderController(context: AccountContext) -> ViewCont
                     for p in peers.prefix(25) {
                         if !candidates.contains(where: { $0.peerId == p.id }) {
                             candidates.append(PipChatCandidate(peerId: p.id, title: p.debugDisplayTitle, username: p.addressName))
-                            promptLines.append("Чат: «\(p.debugDisplayTitle)» | ID: \(p.id.toInt64())")
+                            promptLines.append("Chat: '\(p.debugDisplayTitle)' | ID: \(p.id.toInt64())")
                         }
                     }
 
@@ -235,16 +235,16 @@ public func pipSemanticChatFinderController(context: AccountContext) -> ViewCont
                     }
 
                     let system = """
-                    Ты — Pip AI Умный Поисковик по переписке Telegram.
-                    Тебе дан запрос пользователя и фрагменты реальных найденных сообщений и чатов из его Telegram.
-                    Проанализируй смысл вопроса и определи, в каком именно чате происходило искомое действие или событие.
-                    Отвечай ТОЛЬКО валидным JSON строго следующего формата:
-                    {"matched_id": 12345, "reason": "Краткое понятное объяснение на русском, почему подходит этот чат (процитируй суть найденного)"}
-                    Если ни один чат не подходит, верни:
-                    {"matched_id": 0, "reason": "Подходящий чат не найден"}
+                    You are Pip AI Smart Telegram Chat Finder.
+                    You are given a user's query along with real snippets of matched messages and chats from their Telegram.
+                    Analyze the meaning of the query and identify which chat matches the requested topic or event.
+                    Reply ONLY with valid JSON in this exact format:
+                    {"matched_id": 12345, "reason": "Brief clear explanation in English of why this chat matches (quote key context)"}
+                    If no chat matches, return:
+                    {"matched_id": 0, "reason": "No matching chat found"}
                     """
 
-                    let userPrompt = "Запрос пользователя: \"\(query)\"\n\nДанные переписки и чатов:\n" + promptLines.joined(separator: "\n")
+                    let userPrompt = "User query: \"\(query)\"\n\nChat & message data:\n" + promptLines.joined(separator: "\n")
 
                     pipAiComplete(system: system, prompt: userPrompt, maxTokens: 300) { response in
                         Queue.mainQueue().async {
@@ -252,7 +252,7 @@ public func pipSemanticChatFinderController(context: AccountContext) -> ViewCont
                                 state.inProgress = false
 
                                 var matchedId: Int64 = 0
-                                var reasonText = "Найдено по смыслу запроса"
+                                var reasonText = "Matched by query context"
 
                                 if let text = response, !text.isEmpty {
                                     if let data = text.data(using: .utf8),
@@ -280,7 +280,7 @@ public func pipSemanticChatFinderController(context: AccountContext) -> ViewCont
                                 if matchedId == 0, let firstMsg = foundMessages.first {
                                     matchedId = firstMsg.id.peerId.toInt64()
                                     let snippet = String(firstMsg.text.prefix(80)).replacingOccurrences(of: "\n", with: " ")
-                                    reasonText = "Найдено сообщение в чате: «\(snippet)»"
+                                    reasonText = "Matched message in chat: '\(snippet)'"
                                 }
 
                                 if matchedId != 0, let cand = candidates.first(where: { $0.peerId.toInt64() == matchedId }) {
@@ -307,15 +307,15 @@ public func pipSemanticChatFinderController(context: AccountContext) -> ViewCont
     |> map { presentationData, state -> (ItemListControllerState, (ItemListNodeState, Any)) in
         var entries: [PipFinderEntry] = []
 
-        entries.append(.header(id: 100, section: .input, text: "ОПИСАНИЕ ЧАТА ДЛЯ НЕЙРОСЕТИ"))
-        entries.append(.input(id: 110, text: state.query, placeholder: "Например: договаривались о курсовой по матану"))
-        entries.append(.footer(id: 120, section: .input, text: "Опишите суть диалога, тему встречи или детали того, о чём вы переписывались. Бесплатный ИИ Pip сопоставит контекст и найдёт нужного человека."))
+        entries.append(.header(id: 100, section: .input, text: "DESCRIBE THE CHAT FOR AI"))
+        entries.append(.input(id: 110, text: state.query, placeholder: "Example: talked about weekend flight tickets"))
+        entries.append(.footer(id: 120, section: .input, text: "Describe the topic, event, or details of what you discussed. Pip AI matches the context and finds the right chat."))
 
-        entries.append(.header(id: 200, section: .action, text: "ПОИСК"))
-        entries.append(.action(id: 210, title: state.inProgress ? "Нейросеть ищет совпадение…" : "✨ Найти чат через ИИ (Llama 3.3)", subtitle: nil, inProgress: state.inProgress))
+        entries.append(.header(id: 200, section: .action, text: "SEARCH"))
+        entries.append(.action(id: 210, title: state.inProgress ? "AI is searching for a match…" : "✨ Find Chat with AI (Llama 3.3)", subtitle: nil, inProgress: state.inProgress))
 
         if state.hasSearched {
-            entries.append(.header(id: 300, section: .result, text: "РЕЗУЛЬТАТ ПОИСКА"))
+            entries.append(.header(id: 300, section: .result, text: "SEARCH RESULT"))
             if let match = state.match {
                 entries.append(.match(
                     id: 310,
@@ -325,9 +325,9 @@ public func pipSemanticChatFinderController(context: AccountContext) -> ViewCont
                     username: match.username,
                     reason: match.reason
                 ))
-                entries.append(.footer(id: 320, section: .result, text: "Нажмите на строку выше, чтобы моментально перейти в найденный чат."))
+                entries.append(.footer(id: 320, section: .result, text: "Tap the row above to jump straight to the matched chat."))
             } else if !state.inProgress {
-                entries.append(.noMatch(id: 310, text: "Нейросеть не смогла найти подходящий диалог по вашему описанию. Попробуйте уточнить детали или ключевые слова."))
+                entries.append(.noMatch(id: 310, text: "AI couldn't find a matching chat from your description. Try adding more details or keywords."))
             }
         }
 
@@ -346,7 +346,7 @@ public func pipSemanticChatFinderController(context: AccountContext) -> ViewCont
 
         let controllerState = ItemListControllerState(
             presentationData: ItemListPresentationData(presentationData),
-            title: .text("ИИ-Поиск чата"),
+            title: .text("AI Chat Search"),
             leftNavigationButton: leftButton,
             rightNavigationButton: nil,
             backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back)

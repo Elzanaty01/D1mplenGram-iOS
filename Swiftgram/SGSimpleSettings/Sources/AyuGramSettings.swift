@@ -222,7 +222,7 @@ public struct AyuGramExtraSettings: Codable, Equatable {
     public var pipAiApiKey: String = ""
     public var pipAiProvider: Int = 0
     public var pipAiAutoResponderEnabled = false
-    public var pipAiAutoResponderPrompt: String = "Отвечай коротко, дружелюбно и по делу от моего имени."
+    public var pipAiAutoResponderPrompt: String = "Reply briefly, naturally, and to the point on my behalf."
     public var pipAiAutoResponderWhitelist: [Int64] = []
     public var pipTypingCooldownSeconds: Double = 60.0
     /// Keeps the app running in the background with silent audio and posts local notifications: 0 off, -1 always, else minutes after leaving the app.

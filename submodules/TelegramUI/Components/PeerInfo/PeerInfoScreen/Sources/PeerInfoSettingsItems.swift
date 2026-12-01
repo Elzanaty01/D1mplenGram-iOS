@@ -237,19 +237,19 @@ func settingsItems(showProfileId: Bool, data: PeerInfoScreenData?, context: Acco
     }
 
     let sgWebSettings = context.currentAppConfiguration.with({ $0 }).sgWebSettings
-    items[.swiftgram]!.append(PeerInfoScreenDisclosureItem(id: 0, text: "Функции Pip 1: Стелс & Призрак", icon: pipMenuIcon(theme: .stealth), action: {
+    items[.swiftgram]!.append(PeerInfoScreenDisclosureItem(id: 0, text: "Pip 1: Stealth & Ghost", icon: pipMenuIcon(theme: .stealth), action: {
         interaction.openSettings(.ayuGramPrivacy)
     }))
 
-    items[.swiftgram]!.append(PeerInfoScreenDisclosureItem(id: 1, text: "Функции Pip 2: Радар & Детектив", icon: pipMenuIcon(theme: .radar), action: {
+    items[.swiftgram]!.append(PeerInfoScreenDisclosureItem(id: 1, text: "Pip 2: Radar & Tracker", icon: pipMenuIcon(theme: .radar), action: {
         interaction.openSettings(.d1mplenGram)
     }))
 
-    items[.swiftgram]!.append(PeerInfoScreenDisclosureItem(id: 2, label: swiftgramLabel, text: "Функции Pip 3: Настройки", icon: pipMenuIcon(theme: .settings), action: {
+    items[.swiftgram]!.append(PeerInfoScreenDisclosureItem(id: 2, label: swiftgramLabel, text: "Pip 3: Swiftgram Settings", icon: pipMenuIcon(theme: .settings), action: {
         interaction.openSettings(.swiftgram)
     }))
 
-    items[.swiftgram]!.append(PeerInfoScreenDisclosureItem(id: 3, text: "Функции Pip 4: Дополнительно", icon: pipMenuIcon(theme: .pro), action: {
+    items[.swiftgram]!.append(PeerInfoScreenDisclosureItem(id: 3, text: "Pip 4: Extra Tools & AI", icon: pipMenuIcon(theme: .pro), action: {
         interaction.openSettings(.swiftgramPro)
     }))
 
