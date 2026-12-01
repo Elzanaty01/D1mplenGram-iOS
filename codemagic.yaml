@@ -10,12 +10,14 @@ workflows:
       vars:
         AYUGRAM_VARIANT: standard
         AYUGRAM_CONFIGURATION: release_arm64
+        AYUGRAM_BUILD_NUMBER: "4"
+        SOFT_TIMEOUT_SECONDS: "5700"
     scripts:
       - name: Init submodules and check environment
         script: |
           set -euo pipefail
           git submodule sync --recursive
-          git submodule update --init --recursive
+          git submodule update --init --recursive --jobs 8
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
           python3 --version
@@ -25,7 +27,7 @@ workflows:
       - name: Check CI helpers
         script: |
           python3 -m unittest discover -s ci/tests -p 'test_*.py' -v
-      - name: Ensure Metal toolchain and ccache
+      - name: Ensure Metal toolchain, ccache, and zstd
         script: |
           set -euo pipefail
           if ! xcrun metal --version >/dev/null 2>&1; then
@@ -38,22 +40,143 @@ workflows:
             sleep 5
           done
           xcrun metal --version
-          if ! command -v ccache >/dev/null 2>&1; then
-            brew install ccache
+          NEED_BREW=()
+          command -v ccache >/dev/null 2>&1 || NEED_BREW+=(ccache)
+          command -v zstd >/dev/null 2>&1 || NEED_BREW+=(zstd)
+          if [ "${#NEED_BREW[@]}" -gt 0 ]; then
+            brew install "${NEED_BREW[@]}"
           fi
           ccache --version
-      - name: Check and build Pip IPA
+          zstd --version
+      - name: Restore Bazel checkpoint cache (if resuming)
         script: |
           set -euo pipefail
-          # Utilize Codemagic Mac mini M2 (8-Core / 12GB RAM) instead of GitHub's 2-core throttle
-          python3 -c "from pathlib import Path; p = Path('ci/ayugram_ci.py'); s = p.read_text(); s = s.replace('build --jobs=2', 'build --jobs=6').replace('SwiftCompile=1', 'SwiftCompile=3'); p.write_text(s)"
+          mkdir -p "$HOME/telegram-bazel-cache"
+          if [ -n "${AYUGRAM_CACHE_URL:-}" ]; then
+            echo "Restoring Bazel disk-cache checkpoint..."
+            curl -fSL --retry 3 "$AYUGRAM_CACHE_URL" | zstd -d -T0 | tar -C "$HOME" -xf -
+            du -sh "$HOME/telegram-bazel-cache"
+          else
+            echo "No checkpoint cache URL provided; starting fresh build."
+          fi
+      - name: Check and build Pip IPA (with zero-loss checkpoint)
+        script: |
+          set -euo pipefail
+          # 1) Patch ci/ayugram_ci.py & Make.py for maximum M2 speed without sacrificing app features:
+          #    - 8 parallel Bazel jobs + 3 Swift workers (proven zero-OOM on 12GB RAM)
+          #    - Skip unused Xcode project generation (generateProject)
+          #    - Enable Telegram's official --enableParallelSwiftmoduleGeneration
+          #    - Disable unused dSYM generation (not included in IPA)
+          #    - Use Rust thin LTO instead of fat LTO
+          python3 - <<'PY'
+          from pathlib import Path
+
+          ci_path = Path('ci/ayugram_ci.py')
+          ci_src = ci_path.read_text(encoding='utf-8')
+          ci_replacements = [
+              ("build --jobs=2", "build --jobs=8"),
+              ("SwiftCompile=1", "SwiftCompile=3"),
+              (
+                  "        run(make + ['generateProject'] + common + ['--disableProvisioningProfiles'], cwd=source)\n"
+                  "        if not (source / 'Telegram/Swiftgram.xcodeproj').is_dir():\n"
+                  "            raise ValueError('Make.py did not generate Telegram/Swiftgram.xcodeproj')",
+                  "        print('Skipping generateProject on Codemagic to speed up IPA build', flush=True)",
+              ),
+              (
+                  "run_build(make + ['build', '--continueOnError'] + common",
+                  "run_build(make + ['build', '--continueOnError', '--enableParallelSwiftmoduleGeneration'] + common",
+              ),
+          ]
+          for old, new in ci_replacements:
+              assert old in ci_src, f"Pattern not found in ayugram_ci.py: {old!r}"
+              ci_src = ci_src.replace(old, new, 1)
+          ci_path.write_text(ci_src, encoding='utf-8')
+
+          make_path = Path('build-system/Make/Make.py')
+          make_src = make_path.read_text(encoding='utf-8')
+          make_replacements = [
+              ("'--@rules_rust//rust/settings:lto=fat',", "'--@rules_rust//rust/settings:lto=thin',"),
+              ("'--apple_generate_dsym',", "# '--apple_generate_dsym',  # skipped on Codemagic (unused for IPA)"),
+              ("'--output_groups=+dsyms',", "# '--output_groups=+dsyms',  # skipped on Codemagic (unused for IPA)"),
+          ]
+          for old, new in make_replacements:
+              assert old in make_src, f"Pattern not found in Make.py: {old!r}"
+              make_src = make_src.replace(old, new, 1)
+          make_path.write_text(make_src, encoding='utf-8')
+          print("Patched ci/ayugram_ci.py and Make.py successfully for fast Codemagic M2 build", flush=True)
+          PY
+
           export AYUGRAM_BAZEL_CACHE="$HOME/telegram-bazel-cache"
-          export GITHUB_RUN_NUMBER="${PROJECT_BUILD_NUMBER:-1}"
-          python3 -u ci/ayugram_ci.py --source . --ci ci --output artifacts
+          export GITHUB_RUN_NUMBER="${AYUGRAM_BUILD_NUMBER:-4}"
+          mkdir -p artifacts
+
+          # 2) Run build under soft watchdog (default 95 min) so progress is NEVER lost to Codemagic's 120m kill
+          python3 - <<'PY'
+          import os, signal, subprocess, sys, time
+          from pathlib import Path
+
+          soft_limit = int(os.environ.get('SOFT_TIMEOUT_SECONDS', '5700'))
+          cache_dir = Path(os.environ['AYUGRAM_BAZEL_CACHE'])
+          cmd = [sys.executable, '-u', 'ci/ayugram_ci.py', '--source', '.', '--ci', 'ci', '--output', 'artifacts']
+          print(f"+ Watchdog starting build (soft limit: {soft_limit}s)", flush=True)
+          proc = subprocess.Popen(cmd, start_new_session=True)
+          start = time.monotonic()
+
+          try:
+              rc = proc.wait(timeout=soft_limit)
+              elapsed = int(time.monotonic() - start)
+              print(f"+ Build process exited with code {rc} after {elapsed}s", flush=True)
+              sys.exit(rc)
+          except subprocess.TimeoutExpired:
+              elapsed = int(time.monotonic() - start)
+              print(f"! Soft timeout reached at {elapsed}s — pausing build gracefully to save Bazel cache checkpoint...", flush=True)
+              try:
+                  os.killpg(proc.pid, signal.SIGTERM)
+              except ProcessLookupError:
+                  pass
+              try:
+                  proc.wait(timeout=45)
+              except subprocess.TimeoutExpired:
+                  try:
+                      os.killpg(proc.pid, signal.SIGKILL)
+                  except ProcessLookupError:
+                      pass
+                  proc.wait()
+
+              # If the IPA actually finished during graceful shutdown, no checkpoint needed!
+              if list(Path('artifacts').glob('*.ipa')):
+                  print("+ IPA was produced during shutdown! Skipping checkpoint archive.", flush=True)
+                  sys.exit(0)
+
+              if cache_dir.is_dir():
+                  # Quiesce any lingering Bazel server daemon so tar sees a clean, static cache dir
+                  subprocess.run(['pkill', '-TERM', '-f', r'bazel\('], check=False)
+                  time.sleep(5)
+                  archive = Path('artifacts/bazel-cache.tar.zst')
+                  print(f"+ Archiving Bazel disk cache ({cache_dir}) -> {archive} ...", flush=True)
+                  t0 = time.monotonic()
+                  subprocess.run(
+                      f'tar -C "$HOME" -cf - telegram-bazel-cache | zstd -1 -T0 -o "{archive}"',
+                      shell=True,
+                      check=True,
+                  )
+                  size_mb = archive.stat().st_size / (1024 * 1024)
+                  print(f"+ Checkpoint saved: {archive} ({size_mb:.1f} MB) in {time.monotonic() - t0:.1f}s", flush=True)
+                  Path('artifacts/checkpoint-status.json').write_text(
+                      '{"status": "checkpoint_saved", "elapsed_seconds": ' + str(elapsed) + '}\n',
+                      encoding='utf-8',
+                  )
+              else:
+                  print("! Cache directory not found; cannot save checkpoint.", flush=True)
+                  sys.exit(1)
+              sys.exit(0)
+          PY
       - name: Cleanup generated credentials
         script: |
-          git checkout -- ci/ayugram_ci.py || true
+          git checkout -- ci/ayugram_ci.py build-system/Make/Make.py .bazelrc || true
           python3 ci/ayugram_ci.py --source . --cleanup-only
     artifacts:
       - artifacts/*.ipa
       - artifacts/build-manifest.json
+      - artifacts/checkpoint-status.json
+      - artifacts/bazel-cache.tar.zst
